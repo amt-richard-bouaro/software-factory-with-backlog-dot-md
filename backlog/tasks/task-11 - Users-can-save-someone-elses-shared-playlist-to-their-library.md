@@ -1,0 +1,41 @@
+---
+id: TASK-11
+title: Users can save someone else's shared playlist to their library
+status: To Do
+assignee: []
+created_date: '2026-12-30T17:39:10Z'
+labels:
+  - rice
+  - sharing
+milestone: m-1
+dependencies:
+  - TASK-8
+decisions:
+  - decision-1
+priority: medium
+type: feature
+ordinal: 11000
+workflow_history:
+  - at: '2026-12-30T17:39:10Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+RICE: R=40 I=1 C=0.5 E=1 → 20.0
+
+- Reach: recipients who have or create an account
+- Impact: medium: keeps users coming back
+- Confidence: low: a guess until sharing usage is seen
+- Effort: about a week
+
+Let a signed-in user keep a shared playlist in their library, following the original rather than copying it.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 A signed-in user can save a playlist from its share link
+- [ ] #2 Saved playlists appear in the user's library, marked as not owned
+- [ ] #3 Revoking the link removes access from saved copies too
+<!-- AC:END -->

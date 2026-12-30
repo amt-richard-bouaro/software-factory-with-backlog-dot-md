@@ -1,0 +1,43 @@
+---
+id: TASK-5
+title: Users can create, view, rename and delete playlists
+status: To Do
+assignee: []
+created_date: '2026-12-30T17:39:09Z'
+labels:
+  - rice
+  - playlists
+milestone: m-0
+dependencies:
+  - TASK-4
+decisions:
+  - decision-1
+priority: high
+type: feature
+ordinal: 5000
+workflow_history:
+  - at: '2026-12-30T17:39:09Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+RICE: R=100 I=3 C=1.0 E=1.5 → 200.0
+
+- Reach: the core action of the product
+- Impact: massive: the reason the app exists
+- Confidence: high: plain CRUD
+- Effort: a week and a half incl. validation and tests
+
+Playlists table and endpoints. A playlist has a name, optional description, owner and is private by default.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 POST /playlists creates a private playlist owned by the caller
+- [ ] #2 GET /playlists lists the caller's playlists
+- [ ] #3 GET /playlists/:id returns a playlist the caller may see, otherwise 404
+- [ ] #4 PATCH and DELETE /playlists/:id work for the owner only
+- [ ] #5 Input is validated (name required, length limits)
+<!-- AC:END -->

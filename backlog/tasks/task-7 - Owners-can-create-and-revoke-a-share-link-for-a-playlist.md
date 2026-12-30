@@ -1,0 +1,42 @@
+---
+id: TASK-7
+title: Owners can create and revoke a share link for a playlist
+status: To Do
+assignee: []
+created_date: '2026-12-30T17:39:09Z'
+labels:
+  - rice
+  - sharing
+milestone: m-0
+dependencies:
+  - TASK-5
+decisions:
+  - decision-1
+priority: high
+type: feature
+ordinal: 7000
+workflow_history:
+  - at: '2026-12-30T17:39:09Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+RICE: R=80 I=3 C=0.8 E=1 → 192.0
+
+- Reach: most owners are expected to share at least one playlist
+- Impact: massive: sharing is the product's differentiator
+- Confidence: medium: link format and expiry not yet decided
+- Effort: about a week
+
+Generate an unguessable token per playlist that grants read-only access; the owner can revoke it and generate a new one.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 POST /playlists/:id/share-link returns a URL with a random, unguessable token
+- [ ] #2 DELETE /playlists/:id/share-link revokes it and old links stop working
+- [ ] #3 Only the owner can create or revoke the link
+- [ ] #4 Tokens are not derivable from playlist IDs
+<!-- AC:END -->

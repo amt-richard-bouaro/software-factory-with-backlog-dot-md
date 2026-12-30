@@ -1,0 +1,42 @@
+---
+id: TASK-8
+title: Anyone with a share link can view the playlist without an account
+status: To Do
+assignee: []
+created_date: '2026-12-30T17:39:10Z'
+labels:
+  - rice
+  - sharing
+milestone: m-0
+dependencies:
+  - TASK-7
+decisions:
+  - decision-1
+priority: high
+type: feature
+ordinal: 8000
+workflow_history:
+  - at: '2026-12-30T17:39:10Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+RICE: R=60 I=2 C=0.8 E=1 → 96.0
+
+- Reach: recipients of shared links, many without accounts
+- Impact: high: the receiving side of sharing
+- Confidence: medium: unsure how many recipients will lack accounts
+- Effort: about a week
+
+A public endpoint that resolves a share token to a read-only view of the playlist and its tracks.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 GET /shared/:token is public and returns the playlist name, owner display name and tracks
+- [ ] #2 Revoked or unknown tokens return 404
+- [ ] #3 The response never exposes owner email or private fields
+- [ ] #4 Endpoint is covered by an e2e test
+<!-- AC:END -->
