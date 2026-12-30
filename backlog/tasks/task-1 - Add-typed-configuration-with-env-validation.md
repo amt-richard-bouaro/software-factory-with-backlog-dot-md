@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - Claude
 created_date: '2026-12-30T17:39:08Z'
-updated_date: '2026-12-30T20:33:02Z'
+updated_date: '2026-12-30T20:35:00Z'
 field_updated_at:
   status: '2026-12-30T20:33:01.848Z'
   assignee: '2026-12-30T18:40:33.898Z'
-  content: '2026-12-30T20:33:02.037Z'
+  content: '2026-12-30T20:35:00.463Z'
 due_date: '2026-12-31'
 labels:
   - rice
@@ -27,6 +27,8 @@ workflow_history:
   - at: '2026-12-30T20:33:01Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T20:35:00Z'
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -44,11 +46,34 @@ Load settings (PORT, DATABASE_URL, session secret) through @nestjs/config and fa
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 ConfigModule is global and validates env with a schema at startup
-- [ ] #2 App refuses to start with a clear error when a required variable is missing
-- [ ] #3 .env.example documents every variable
-- [ ] #4 No code reads process.env directly outside config
+- [x] #1 ConfigModule is global and validates env with a schema at startup
+- [x] #2 App refuses to start with a clear error when a required variable is missing
+- [x] #3 .env.example documents every variable
+- [x] #4 No code reads process.env directly outside config
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Install @nestjs/config and zod.
+2. Add src/config/env.ts: a Zod schema for NODE_ENV, PORT (default 3000), DATABASE_URL (required, postgres URL) and SESSION_SECRET (required, min 32 chars), the inferred Env type, and a validateEnv() that throws one clear error listing every missing/malformed variable.
+3. Register ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }) in AppModule (cache on).
+4. main.ts reads PORT through a typed ConfigService<Env, true> instead of process.env.
+5. Add .env.example documenting every variable; give tests a valid env via the Vitest configs.
+6. Unit tests for validateEnv (defaults, coercion, missing and malformed values) and a test that AppModule fails to compile without required vars.
+7. Run build, lint and tests; check acceptance criteria.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+- Added @nestjs/config 12.1.2 and zod 4.6.7. The schema is in src/config/env.schema.ts (exports envSchema and the Env type). Inject config as ConfigService<Env, true> and read it with get('X', { infer: true }).
+- ConfigModule.forRoot({ isGlobal: true, cache: true, validationSchema: envSchema }) sits directly in AppModule. I used Zod through the built-in Standard Schema support, not a custom validate(), because @nestjs/config already formats issues as 'Config validation error: VAR: message' and leaves rejected values out of the message.
+- Variables: NODE_ENV (development|production|test, default development), PORT (1-65535, default 3000), DATABASE_URL (required, postgres:// or postgresql:// URL), SESSION_SECRET (required, at least 32 chars). A missing variable reports 'is required'. Checked by hand: dist/main.js without the required variables exits with code 1 and prints 'DATABASE_URL: is required / SESSION_SECRET: is required'.
+- Effect on later tasks: DATABASE_URL and SESSION_SECRET are required now, so every environment (CI too) must set them before TASK-2/TASK-3 use them. The Vitest configs (unit and e2e) supply valid test values through test.env.
+- Validation runs when app.module.ts is imported (the forRoot() call), not when it is compiled. That is why src/app.module.spec.ts runs vi.resetModules() and re-imports AppModule after vi.stubEnv(). Modules that later need config in their own options (Drizzle, throttler) should use forRootAsync with ConfigService.
+- The SESSION_SECRET placeholder in .env.example is long enough to pass validation, so local setup works without changes. Production must set a real secret.
+<!-- SECTION:NOTES:END -->
 
 ## Comments
 
