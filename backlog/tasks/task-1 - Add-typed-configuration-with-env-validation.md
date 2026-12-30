@@ -1,15 +1,15 @@
 ---
 id: TASK-1
 title: Add typed configuration with env validation
-status: In Progress
+status: In Review
 assignee:
   - Claude
 created_date: '2026-12-30T17:39:08Z'
-updated_date: '2026-12-30T20:35:00Z'
+updated_date: '2026-12-30T20:35:12Z'
 field_updated_at:
-  status: '2026-12-30T20:33:01.848Z'
+  status: '2026-12-30T20:35:12.049Z'
   assignee: '2026-12-30T18:40:33.898Z'
-  content: '2026-12-30T20:35:00.463Z'
+  content: '2026-12-30T20:35:11.886Z'
 due_date: '2026-12-31'
 labels:
   - rice
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-30T20:35:00Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-30T20:35:12Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -84,6 +87,33 @@ created: 2026-12-30T20:33:02Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-1-add-typed-configuration-with-env`.
+
+---
+
+author: @claude
+created: 2026-12-30T20:35:11Z
+
+---
+
+TASK-1 is finished and committed in four commits on `claude/task-1-add-typed-configuration-with-env`. The app now checks its environment variables at startup and refuses to start if a required one is missing or malformed. Build, lint, unit tests (16) and the e2e test all pass. I also ran the built app by hand: without the required variables it exits with code 1 and prints `Config validation error: DATABASE_URL: is required` and `SESSION_SECRET: is required`. With them set, it starts and serves `/`.
+
+**What changed**
+- **Packages:** added `@nestjs/config` and `zod`.
+- **Schema:** `src/config/env.schema.ts` lists every variable and exports an `Env` type, so other code can read config with types through `ConfigService<Env, true>`.
+  - `NODE_ENV`: development, production or test (default development).
+  - `PORT`: 1–65535 (default 3000).
+  - `DATABASE_URL`: required, must start with `postgres://` or `postgresql://`.
+  - `SESSION_SECRET`: required, at least 32 characters. Error messages never include the rejected value.
+- **Startup:** `ConfigModule` is global and set up directly in `src/app.module.ts`. `src/main.ts` now reads `PORT` through `ConfigService`; no code in `src/` reads `process.env` directly.
+- **`.env.example`:** documents every variable, including how to generate a session secret.
+- **Tests:** specs for the schema and for startup (typed values come through, missing or bad values stop the app). Both Vitest configs now supply valid test values.
+
+**Worth a look in review**
+- **Both variables are required everywhere now.** CI and every deploy environment need `DATABASE_URL` and `SESSION_SECRET` set, even though nothing uses them until TASK-2 and TASK-3.
+- **The check runs when `app.module.ts` is imported, not when the app is built from it.** That's why `src/app.module.spec.ts` re-imports `AppModule` after changing the env. Later modules that need config values in their setup (Drizzle, rate limiting) should use `forRootAsync` with `ConfigService`.
+- **The `SESSION_SECRET` placeholder in `.env.example` passes validation,** so local setup works without edits. Production must set a real secret.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $0.90.
 
 ---
 <!-- COMMENTS:END -->
