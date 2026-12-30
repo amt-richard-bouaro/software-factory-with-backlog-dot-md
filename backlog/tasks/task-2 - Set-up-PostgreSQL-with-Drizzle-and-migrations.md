@@ -2,8 +2,12 @@
 id: TASK-2
 title: Set up PostgreSQL with Drizzle and migrations
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
+updated_date: '2026-12-30T18:40:58Z'
+field_updated_at:
+  assignee: '2026-12-30T18:40:58.653Z'
 labels:
   - rice
   - foundation

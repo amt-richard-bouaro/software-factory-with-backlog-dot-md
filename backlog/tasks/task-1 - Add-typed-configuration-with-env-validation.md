@@ -2,8 +2,14 @@
 id: TASK-1
 title: Add typed configuration with env validation
 status: To Do
-assignee: []
+assignee:
+  - Claude
 created_date: '2026-12-30T17:39:08Z'
+updated_date: '2026-12-30T18:40:33Z'
+field_updated_at:
+  content: '2026-12-30T18:36:49.753Z'
+  assignee: '2026-12-30T18:40:33.898Z'
+due_date: '2026-12-31'
 labels:
   - rice
   - foundation
