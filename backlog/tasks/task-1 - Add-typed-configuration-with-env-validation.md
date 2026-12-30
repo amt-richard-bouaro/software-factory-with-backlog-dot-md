@@ -1,14 +1,15 @@
 ---
 id: TASK-1
 title: Add typed configuration with env validation
-status: To Do
+status: In Progress
 assignee:
   - Claude
 created_date: '2026-12-30T17:39:08Z'
-updated_date: '2026-12-30T18:40:33Z'
+updated_date: '2026-12-30T20:33:02Z'
 field_updated_at:
-  content: '2026-12-30T18:36:49.753Z'
+  status: '2026-12-30T20:33:01.848Z'
   assignee: '2026-12-30T18:40:33.898Z'
+  content: '2026-12-30T20:33:02.037Z'
 due_date: '2026-12-31'
 labels:
   - rice
@@ -23,6 +24,9 @@ ordinal: 1000
 workflow_history:
   - at: '2026-12-30T17:39:08Z'
     status: To Do
+  - at: '2026-12-30T20:33:01Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -45,3 +49,16 @@ Load settings (PORT, DATABASE_URL, session secret) through @nestjs/config and fa
 - [ ] #3 .env.example documents every variable
 - [ ] #4 No code reads process.env directly outside config
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-30T20:33:02Z
+
+---
+
+Picked up by backlog-orchestrator on branch `claude/task-1-add-typed-configuration-with-env`.
+
+---
+<!-- COMMENTS:END -->
