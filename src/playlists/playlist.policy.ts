@@ -8,20 +8,18 @@ export interface OwnedPlaylist {
 
 /**
  * Who may do what to a playlist. Playlists are private to their owner: only
- * the owner may change or delete one.
+ * the owner may see, change or delete one.
  *
- * These are record abilities: services call them with the loaded playlist,
- * after answering 404 for one that doesn't exist:
- *
- * ```ts
- * const user = this.context.requireUser();
- * const playlist = await this.repository.findById(id);
- * if (!playlist) throw new NotFoundException();
- * await this.authorization.authorize(PlaylistPolicy, 'update', user, playlist); // 403 otherwise
- * ```
+ * These are record abilities: `PlaylistsService` calls them with the loaded
+ * playlist. A playlist the caller may not `view` answers 404, as if it didn't
+ * exist; one they may view but not change answers 403.
  */
 @Policy()
 export class PlaylistPolicy {
+  view(user: User, playlist: OwnedPlaylist): boolean {
+    return isOwner(user, playlist);
+  }
+
   update(user: User, playlist: OwnedPlaylist): boolean {
     return isOwner(user, playlist);
   }
