@@ -7,6 +7,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './db/database.module.js';
+import { HealthModule } from './health/health.module.js';
 import { PlaylistsModule } from './playlists/playlists.module.js';
 import { ShareLinksModule } from './share-links/share-links.module.js';
 
@@ -32,6 +33,7 @@ import { ShareLinksModule } from './share-links/share-links.module.js';
     AuthorizationModule.forRoot(),
     PlaylistsModule,
     ShareLinksModule,
+    HealthModule,
   ],
   controllers: [AppController],
   providers: [
