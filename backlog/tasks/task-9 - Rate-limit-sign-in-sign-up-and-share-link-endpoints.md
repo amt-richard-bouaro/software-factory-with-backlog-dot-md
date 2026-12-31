@@ -2,8 +2,12 @@
 id: TASK-9
 title: Rate-limit sign-in, sign-up and share-link endpoints
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
+updated_date: '2026-12-31T13:38:42Z'
+field_updated_at:
+  assignee: '2026-12-31T13:38:42.125Z'
 labels:
   - rice
   - security
