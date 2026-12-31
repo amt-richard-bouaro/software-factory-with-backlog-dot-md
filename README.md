@@ -134,27 +134,6 @@ private to its owner (`src/playlists/`):
 characters; `null` or an empty string clears it. A PATCH needs at least one of
 the two. Bad input answers 400.
 
-## Share links
-
-An owner can share a playlist read-only through a link (`src/share-links/`).
-Both routes need a signed-in user (401) and answer 404 for a playlist the
-caller may not view, 403 for one they may view but not share
-(`PlaylistPolicy.share`: owner only):
-
-| Endpoint | Does |
-| --- | --- |
-| `POST /playlists/:id/share-link` | 201 `{ url, createdAt }`, `url` being `<PUBLIC_URL>/shared/<token>`. Replaces the playlist's link, if it had one: the old link stops working. |
-| `DELETE /playlists/:id/share-link` | Revokes the link (204), also when there is none: it stops working. |
-
-A playlist has at most one link. The token is 32 random bytes from
-`node:crypto` (43 base64url characters), unrelated to the playlist id; the
-`share_links` table stores only its SHA-256, so the link can be read only in
-the POST response. Lost it? Create a new one. Links don't expire, and go with
-their playlist. `ShareLinksService.findPlaylistIdByToken()` resolves a token.
-
-`PUBLIC_URL` is where users reach the app; it is required in production and
-defaults to `http://localhost:$PORT` elsewhere.
-
 ### Tracks
 
 Changing a playlist's tracks needs the same right as renaming it (owner only
@@ -177,6 +156,27 @@ concurrent changes to the same playlist apply one after another. The
 `(playlist_id, position)` unique constraint is `DEFERRABLE INITIALLY DEFERRED`
 (added by hand in the migration, as Drizzle can't declare it): shifts are
 checked at commit, and two tracks can never be stored at the same position.
+
+## Share links
+
+An owner can share a playlist read-only through a link (`src/share-links/`).
+Both routes need a signed-in user (401) and answer 404 for a playlist the
+caller may not view, 403 for one they may view but not share
+(`PlaylistPolicy.share`: owner only):
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /playlists/:id/share-link` | 201 `{ url, createdAt }`, `url` being `<PUBLIC_URL>/shared/<token>`. Replaces the playlist's link, if it had one: the old link stops working. |
+| `DELETE /playlists/:id/share-link` | Revokes the link (204), also when there is none: it stops working. |
+
+A playlist has at most one link. The token is 32 random bytes from
+`node:crypto` (43 base64url characters), unrelated to the playlist id; the
+`share_links` table stores only its SHA-256, so the link can be read only in
+the POST response. Lost it? Create a new one. Links don't expire, and go with
+their playlist. `ShareLinksService.findPlaylistIdByToken()` resolves a token.
+
+`PUBLIC_URL` is where users reach the app; it is required in production and
+defaults to `http://localhost:$PORT` elsewhere.
 
 ## Compile and run the project
 
