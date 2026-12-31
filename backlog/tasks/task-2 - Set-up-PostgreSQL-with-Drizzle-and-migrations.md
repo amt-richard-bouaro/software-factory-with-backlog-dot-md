@@ -1,13 +1,15 @@
 ---
 id: TASK-2
 title: Set up PostgreSQL with Drizzle and migrations
-status: To Do
+status: In Progress
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-30T18:40:58Z'
+updated_date: '2026-12-31T01:10:42Z'
 field_updated_at:
+  status: '2026-12-31T01:10:42.812Z'
   assignee: '2026-12-30T18:40:58.653Z'
+  content: '2026-12-31T01:10:42.880Z'
 labels:
   - rice
   - foundation
@@ -23,6 +25,9 @@ ordinal: 2000
 workflow_history:
   - at: '2026-12-30T17:39:09Z'
     status: To Do
+  - at: '2026-12-31T01:10:42Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -45,3 +50,16 @@ Register the database with @nestjs/drizzle, add a migration workflow and a local
 - [ ] #3 npm scripts generate and run migrations
 - [ ] #4 Tests can run against an isolated test database
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T01:10:42Z
+
+---
+
+Picked up by backlog-orchestrator on branch `claude/task-2-set-up-postgresql-with-drizzle-and`.
+
+---
+<!-- COMMENTS:END -->
