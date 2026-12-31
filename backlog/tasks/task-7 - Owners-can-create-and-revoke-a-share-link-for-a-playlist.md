@@ -1,13 +1,15 @@
 ---
 id: TASK-7
 title: Owners can create and revoke a share link for a playlist
-status: To Do
+status: In Progress
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:17:36Z'
+updated_date: '2026-12-31T11:42:13Z'
 field_updated_at:
+  status: '2026-12-31T11:42:13.594Z'
   assignee: '2026-12-31T01:17:36.990Z'
+  content: '2026-12-31T11:42:13.780Z'
 labels:
   - rice
   - sharing
@@ -22,6 +24,9 @@ ordinal: 7000
 workflow_history:
   - at: '2026-12-30T17:39:09Z'
     status: To Do
+  - at: '2026-12-31T11:42:13Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -44,3 +49,16 @@ Generate an unguessable token per playlist that grants read-only access; the own
 - [ ] #3 Only the owner can create or revoke the link
 - [ ] #4 Tokens are not derivable from playlist IDs
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T11:42:13Z
+
+---
+
+Picked up by backlog-orchestrator on branch `claude/task-7-owners-can-create-and-revoke-a-share`.
+
+---
+<!-- COMMENTS:END -->
