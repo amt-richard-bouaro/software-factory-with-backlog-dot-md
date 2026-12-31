@@ -1,13 +1,15 @@
 ---
 id: TASK-5
 title: Users can create, view, rename and delete playlists
-status: To Do
+status: In Progress
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:17:17Z'
+updated_date: '2026-12-31T11:34:59Z'
 field_updated_at:
+  status: '2026-12-31T11:34:59.472Z'
   assignee: '2026-12-31T01:17:17.405Z'
+  content: '2026-12-31T11:34:59.654Z'
 labels:
   - rice
   - playlists
@@ -22,6 +24,9 @@ ordinal: 5000
 workflow_history:
   - at: '2026-12-30T17:39:09Z'
     status: To Do
+  - at: '2026-12-31T11:34:59Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -45,3 +50,16 @@ Playlists table and endpoints. A playlist has a name, optional description, owne
 - [ ] #4 PATCH and DELETE /playlists/:id work for the owner only
 - [ ] #5 Input is validated (name required, length limits)
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T11:34:59Z
+
+---
+
+Picked up by backlog-orchestrator on branch `claude/task-5-users-can-create-view-rename-and-delete`.
+
+---
+<!-- COMMENTS:END -->
