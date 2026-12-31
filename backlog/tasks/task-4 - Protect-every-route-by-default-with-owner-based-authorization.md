@@ -1,15 +1,15 @@
 ---
 id: TASK-4
 title: Protect every route by default with owner-based authorization
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T08:24:31Z'
+updated_date: '2026-12-31T08:25:13Z'
 field_updated_at:
-  status: '2026-12-31T08:20:34.575Z'
+  status: '2026-12-31T08:25:13.699Z'
   assignee: '2026-12-31T01:17:07.440Z'
-  content: '2026-12-31T08:24:31.639Z'
+  content: '2026-12-31T08:25:13.524Z'
 labels:
   - rice
   - auth
@@ -30,6 +30,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T08:24:31Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T08:25:13Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -83,6 +86,31 @@ created: 2026-12-31T08:20:34Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-4-protect-every-route-by-default-with`.
+
+---
+
+author: @claude
+created: 2026-12-31T08:25:13Z
+
+---
+
+TASK-4 is finished and committed in five commits. Build, lint, the unit suite (64 tests) and the e2e test all pass.
+
+**What changed**
+- **Every route is closed by default.** `AuthorizationModule.forRoot()` is now registered in `src/app.module.ts`, after `AuthModule` so the sign-in check runs first. A caller who isn't signed in gets 401. A signed-in user gets 403 on any route that doesn't say who may call it with `@Can()`, `@Can.Anyone()` or `@Public()`.
+- **Existing routes still work.** `GET /auth/me` and `POST /auth/sign-out` now have `@Can.Anyone()`; without it they would return 403. Sign-up, sign-in and `GET /` stay `@Public()`. On startup, the app logs no routes that are missing a check.
+- **Owner-only policy.** `PlaylistPolicy` in `src/playlists/playlist.policy.ts` lets only a playlist's owner update or delete it. It is registered in a new `PlaylistsModule`.
+- **Tests.**
+  - Unit tests for the policy.
+  - `src/playlists/playlist-authorization.spec.ts` runs the real app against an in-memory database and checks: owner 204, another user 403, anonymous 401, missing playlist 404, a route with no check 401 (anonymous) or 403 (signed in), and a `@Public()` route 200.
+- **README** has a new Authorization section explaining the default and the three decorators.
+
+**For the reviewer**
+- **There is no playlists table yet; TASK-5 creates it.** So the policy only needs an `ownerId` field, and TASK-5 can pass its playlist rows straight in. The HTTP tests use a test-only controller and an in-memory stand-in for playlists. TASK-5 could replace them with tests on the real endpoints.
+- **How TASK-5 should use the policy.** The owner check needs the loaded playlist, so it can't go in a route decorator. TASK-5's PATCH and DELETE routes should be `@Can.Anyone()`, with the service loading the playlist, returning 404 if it's missing, then calling `authorization.authorize(PlaylistPolicy, …)`. The README shows this.
+- **No `WWW-Authenticate` header on 401.** The session-cookie sign-in doesn't send one, so the tests check only the status and body.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $1.09.
 
 ---
 <!-- COMMENTS:END -->
