@@ -1,15 +1,15 @@
 ---
 id: TASK-2
 title: Set up PostgreSQL with Drizzle and migrations
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:15:57Z'
+updated_date: '2026-12-31T01:16:22Z'
 field_updated_at:
-  status: '2026-12-31T01:10:42.812Z'
+  status: '2026-12-31T01:16:22.939Z'
   assignee: '2026-12-30T18:40:58.653Z'
-  content: '2026-12-31T01:15:57.102Z'
+  content: '2026-12-31T01:16:22.862Z'
 labels:
   - rice
   - foundation
@@ -30,6 +30,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T01:15:57Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T01:16:22Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -86,6 +89,30 @@ created: 2026-12-31T01:10:42Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-2-set-up-postgresql-with-drizzle-and`.
+
+---
+
+author: @claude
+created: 2026-12-31T01:16:22Z
+
+---
+
+TASK-2 is finished and committed on `claude/task-2-set-up-postgresql-with-drizzle-and`, and all four acceptance criteria are checked. `npm run build`, `npm run lint`, `npm test` (21 tests) and `npm run test:e2e` all pass.
+
+**What's in it**
+- **Local Postgres (AC1):** `compose.yaml` runs `postgres:18-alpine`, set up to match the `DATABASE_URL` in `.env.example`. Start and stop it with `npm run db:up` / `npm run db:down`. 5432 was already in use on this machine, so I added an optional `POSTGRES_PORT` setting to move the host port.
+- **Drizzle registered and injectable (AC2):** `src/db/database.module.ts` sets up the database with `@nestjs/drizzle`, the `pg` driver and `DATABASE_URL` from the config. Services inject it with `@InjectDrizzle() db: Database`. It doesn't connect until the first query, so the existing tests still run without a database. The connection pool is closed on shutdown.
+- **Migration scripts (AC3):** `npm run db:generate -- --name=<x>` and `npm run db:migrate` use drizzle-kit (version 1 release candidate), configured in `drizzle.config.ts`, which reads `.env`. Migrations don't run when the app starts; they're a separate release step so that several instances starting at once can't race each other.
+- **Isolated test database (AC4):** `createTestDatabase()` in `test/utils/test-database.ts` starts a fresh in-memory Postgres (PGlite) with the project's migrations applied. Tests swap it in with `overrideProvider(getDrizzleToken())`.
+- The README now documents all of this.
+
+**Things to know before merging**
+- **No tables yet.** `src/db/schema.ts` is empty on purpose and `drizzle/` holds only a `.gitkeep`. Tables come with the features that need them; users arrive in TASK-3.
+- **Migrations were tested against real Postgres, then removed.** I started the compose database, added a throwaway table, generated and applied its migration (the table and the migration record appeared, and a second run changed nothing), and ran the tests with it in place. Then I removed the table, the migration and the volume.
+- **Tests use PGlite, not a Docker database.** I chose this so `npm test` needs no Docker and tests can't share state. A Docker test database can be added later if PGlite falls short, for example on Postgres extensions.
+- **`npm audit`:** production dependencies are clean. It reports 7 issues (2 high) in development tools' dependencies; I didn't check whether they were there before this change.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $1.30.
 
 ---
 <!-- COMMENTS:END -->
