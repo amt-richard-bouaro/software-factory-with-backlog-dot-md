@@ -28,7 +28,11 @@ export class AuthController {
   @Public()
   @Post('sign-up')
   signUp(@Body({ schema: signUpSchema }) body: SignUp): Promise<User> {
-    return this.credentials.register(body.email, body.password);
+    return this.credentials.register(
+      body.email,
+      body.password,
+      body.displayName,
+    );
   }
 
   /** Sets the session cookie. A wrong email and a wrong password get the same 401. */

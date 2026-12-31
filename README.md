@@ -74,10 +74,14 @@ Email and password accounts with server-side session cookies, built on
 
 | Endpoint | Does |
 | --- | --- |
-| `POST /auth/sign-up` `{ email, password }` | Creates the user (201); 409 if the email is taken. Doesn't sign in. |
+| `POST /auth/sign-up` `{ email, password, displayName? }` | Creates the user (201); 409 if the email is taken. Doesn't sign in. |
 | `POST /auth/sign-in` `{ email, password }` | Sets the `__Host-sid` session cookie (200); 401 `Invalid email or password` otherwise. |
 | `POST /auth/sign-out` | Ends the session and clears the cookie (204); 401 without a session. |
 | `GET /auth/me` | The signed-in user, or 401. |
+
+`displayName` is optional: trimmed, up to 50 characters, and `null` (or an
+empty string, or leaving it out) means none. It is what other people see of a
+user, e.g. on a shared playlist, instead of the email.
 
 Read the user with `@CurrentUser()`, or `AuthenticationContext.requireUser()`
 in a service. Sessions live in the `sessions` table, so they
@@ -134,27 +138,6 @@ private to its owner (`src/playlists/`):
 characters; `null` or an empty string clears it. A PATCH needs at least one of
 the two. Bad input answers 400.
 
-## Share links
-
-An owner can share a playlist read-only through a link (`src/share-links/`).
-Both routes need a signed-in user (401) and answer 404 for a playlist the
-caller may not view, 403 for one they may view but not share
-(`PlaylistPolicy.share`: owner only):
-
-| Endpoint | Does |
-| --- | --- |
-| `POST /playlists/:id/share-link` | 201 `{ url, createdAt }`, `url` being `<PUBLIC_URL>/shared/<token>`. Replaces the playlist's link, if it had one: the old link stops working. |
-| `DELETE /playlists/:id/share-link` | Revokes the link (204), also when there is none: it stops working. |
-
-A playlist has at most one link. The token is 32 random bytes from
-`node:crypto` (43 base64url characters), unrelated to the playlist id; the
-`share_links` table stores only its SHA-256, so the link can be read only in
-the POST response. Lost it? Create a new one. Links don't expire, and go with
-their playlist. `ShareLinksService.findPlaylistIdByToken()` resolves a token.
-
-`PUBLIC_URL` is where users reach the app; it is required in production and
-defaults to `http://localhost:$PORT` elsewhere.
-
 ### Tracks
 
 Changing a playlist's tracks needs the same right as renaming it (owner only
@@ -177,6 +160,51 @@ concurrent changes to the same playlist apply one after another. The
 `(playlist_id, position)` unique constraint is `DEFERRABLE INITIALLY DEFERRED`
 (added by hand in the migration, as Drizzle can't declare it): shifts are
 checked at commit, and two tracks can never be stored at the same position.
+
+## Share links
+
+An owner can share a playlist read-only through a link (`src/share-links/`).
+Both routes need a signed-in user (401) and answer 404 for a playlist the
+caller may not view, 403 for one they may view but not share
+(`PlaylistPolicy.share`: owner only):
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /playlists/:id/share-link` | 201 `{ url, createdAt }`, `url` being `<PUBLIC_URL>/shared/<token>`. Replaces the playlist's link, if it had one: the old link stops working. |
+| `DELETE /playlists/:id/share-link` | Revokes the link (204), also when there is none: it stops working. |
+
+A playlist has at most one link. The token is 32 random bytes from
+`node:crypto` (43 base64url characters), unrelated to the playlist id; the
+`share_links` table stores only its SHA-256, so the link can be read only in
+the POST response. Lost it? Create a new one. Links don't expire, and go with
+their playlist. `ShareLinksService.findPlaylistIdByToken()` resolves a token.
+
+### Opening a share link
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /shared/:token` | The shared playlist, read-only (200), to anyone: no account needed (`@Public()`). 404 for an unknown, revoked or replaced token, or once the playlist is deleted. |
+
+```json
+{
+  "name": "Road trip",
+  "description": "For the long drive",
+  "owner": { "displayName": "Ann Lee" },
+  "tracks": [
+    { "position": 0, "title": "First", "artist": "Someone", "album": null, "durationSeconds": 200, "externalUrl": "https://example.com/track" }
+  ]
+}
+```
+
+The response is a whitelist (`SharedPlaylist` in
+`src/share-links/shared-playlist.ts`): no ids, no timestamps and never the
+owner's email. `owner.displayName` is `null` when the owner hasn't set one.
+It is sent with `Cache-Control: no-store`, so a revoked link stops working at
+once rather than living on in a cache. It always shows the playlist as it is
+now.
+
+`PUBLIC_URL` is where users reach the app; it is required in production and
+defaults to `http://localhost:$PORT` elsewhere.
 
 ## Compile and run the project
 

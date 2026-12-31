@@ -7,6 +7,7 @@ import { PlaylistPolicy } from '../playlists/playlist.policy.js';
 import { PlaylistsService } from '../playlists/playlists.service.js';
 import { newShareToken } from './share-link-token.js';
 import { ShareLinksRepository } from './share-links.repository.js';
+import type { SharedPlaylist } from './shared-playlist.js';
 
 /** A share link as the API returns it, once, when it is created. */
 export interface ShareLink {
@@ -48,6 +49,17 @@ export class ShareLinksService {
   async revoke(playlistId: string): Promise<void> {
     const playlist = await this.authorizeShare(playlistId);
     await this.repository.delete(playlist.id);
+  }
+
+  /**
+   * The playlist a token shares, read-only, for anyone holding the link:
+   * 404 when the token is unknown, revoked or replaced. Doesn't need a
+   * signed-in user.
+   */
+  async findSharedPlaylist(token: string): Promise<SharedPlaylist> {
+    const playlist = await this.repository.findSharedPlaylist(token);
+    if (!playlist) throw new NotFoundException();
+    return playlist;
   }
 
   /**

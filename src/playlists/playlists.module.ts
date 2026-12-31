@@ -8,12 +8,10 @@ import { TracksRepository } from './tracks.repository.js';
 import { TracksService } from './tracks.service.js';
 
 /**
- * Playlists: `/playlists` CRUD. `AuthorizationModule` finds `PlaylistPolicy`
- * here; inject `AuthorizationService` to check it. Other modules load the
- * caller's playlists through `PlaylistsService`.
  * Playlists: `/playlists` CRUD and `/playlists/:id/tracks`.
  * `AuthorizationModule` finds `PlaylistPolicy` here; inject
- * `AuthorizationService` to check it.
+ * `AuthorizationService` to check it. Other modules load the caller's
+ * playlists through `PlaylistsService`.
  */
 @Module({
   controllers: [PlaylistsController, TracksController],
@@ -24,9 +22,6 @@ import { TracksService } from './tracks.service.js';
     TracksRepository,
     TracksService,
   ],
-  exports: [PlaylistPolicy],
-  controllers: [PlaylistsController],
-  providers: [PlaylistPolicy, PlaylistsRepository, PlaylistsService],
   exports: [PlaylistPolicy, PlaylistsService],
 })
 export class PlaylistsModule {}

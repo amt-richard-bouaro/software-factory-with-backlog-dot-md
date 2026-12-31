@@ -6,11 +6,13 @@ describe('PlaylistPolicy', () => {
   const owner: User = {
     id: 'owner-id',
     email: 'ann@example.com',
+    displayName: null,
     createdAt: new Date(),
   };
   const other: User = {
     id: 'other-id',
     email: 'bob@example.com',
+    displayName: null,
     createdAt: new Date(),
   };
   const playlist = { ownerId: owner.id };

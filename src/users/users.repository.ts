@@ -10,6 +10,7 @@ import type { User } from './user.js';
 export const userColumns = {
   id: users.id,
   email: users.email,
+  displayName: users.displayName,
   createdAt: users.createdAt,
 };
 
@@ -18,11 +19,15 @@ export class UsersRepository {
   constructor(@InjectDrizzle() private readonly db: Database) {}
 
   /** Creates a user; 409 when the email is taken. `email` must be normalized. */
-  async create(email: string, passwordHash: string): Promise<User> {
+  async create(
+    email: string,
+    passwordHash: string,
+    displayName: string | null = null,
+  ): Promise<User> {
     try {
       const [user] = await this.db
         .insert(users)
-        .values({ email, passwordHash })
+        .values({ email, passwordHash, displayName })
         .returning(userColumns);
       return user;
     } catch (error) {
