@@ -1,13 +1,13 @@
 ---
 id: TASK-8
 title: Anyone with a share link can view the playlist without an account
-status: In Review
+status: Done
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
-updated_date: '2026-12-31T12:59:14Z'
+updated_date: '2026-12-31T13:37:56Z'
 field_updated_at:
-  status: '2026-12-31T12:59:14.208Z'
+  status: '2026-12-31T13:37:56.127Z'
   assignee: '2026-12-31T01:17:51.873Z'
   content: '2026-12-31T12:59:14.036Z'
 labels:
@@ -32,6 +32,9 @@ workflow_history:
   - at: '2026-12-31T12:59:14Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T13:37:56Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description
