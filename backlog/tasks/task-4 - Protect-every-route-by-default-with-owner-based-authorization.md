@@ -1,13 +1,15 @@
 ---
 id: TASK-4
 title: Protect every route by default with owner-based authorization
-status: To Do
+status: In Progress
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:17:07Z'
+updated_date: '2026-12-31T08:20:34Z'
 field_updated_at:
+  status: '2026-12-31T08:20:34.575Z'
   assignee: '2026-12-31T01:17:07.440Z'
+  content: '2026-12-31T08:20:34.758Z'
 labels:
   - rice
   - auth
@@ -23,6 +25,9 @@ ordinal: 4000
 workflow_history:
   - at: '2026-12-30T17:39:09Z'
     status: To Do
+  - at: '2026-12-31T08:20:34Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -45,3 +50,16 @@ Global auth guard with an explicit @Public() opt-out, and @nestjs/authorization 
 - [ ] #3 Unauthorized access returns 403 and unauthenticated returns 401
 - [ ] #4 Tests cover owner, other user and anonymous access
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T08:20:34Z
+
+---
+
+Picked up by backlog-orchestrator on branch `claude/task-4-protect-every-route-by-default-with`.
+
+---
+<!-- COMMENTS:END -->
