@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser, Public, SignInService } from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
+import { AuthRateLimit } from '../rate-limit/rate-limits.js';
 import type { User } from '../users/user.js';
 import {
   signInSchema,
@@ -26,6 +27,7 @@ export class AuthController {
 
   /** 201 with the new user; 409 when the email is taken. Doesn't sign in. */
   @Public()
+  @AuthRateLimit()
   @Post('sign-up')
   signUp(@Body({ schema: signUpSchema }) body: SignUp): Promise<User> {
     return this.credentials.register(
@@ -37,6 +39,7 @@ export class AuthController {
 
   /** Sets the session cookie. A wrong email and a wrong password get the same 401. */
   @Public()
+  @AuthRateLimit()
   @Post('sign-in')
   @HttpCode(200)
   async signIn(@Body({ schema: signInSchema }) body: SignIn): Promise<User> {

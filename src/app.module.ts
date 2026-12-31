@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './db/database.module.js';
 import { PlaylistsModule } from './playlists/playlists.module.js';
+import { RateLimitModule } from './rate-limit/rate-limit.module.js';
 import { ShareLinksModule } from './share-links/share-links.module.js';
 
 @Module({
@@ -20,6 +21,9 @@ import { ShareLinksModule } from './share-links/share-links.module.js';
       validationSchema: envSchema,
     }),
     DatabaseModule,
+    // Registers the global rate-limit guard. Before AuthModule, so requests
+    // are counted even when authentication then refuses them.
+    RateLimitModule,
     // Registers the global authentication guard: every route needs a
     // signed-in user unless it is marked @Public().
     AuthModule,
