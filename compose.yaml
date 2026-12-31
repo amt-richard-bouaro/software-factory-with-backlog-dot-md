@@ -1,0 +1,23 @@
+# Local PostgreSQL for development: npm run db:up (stop with npm run db:down).
+# Matches DATABASE_URL in .env.example. Set POSTGRES_PORT in .env to publish
+# it on another host port when 5432 is taken, and change DATABASE_URL to match.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: playlist
+      POSTGRES_PASSWORD: playlist
+      POSTGRES_DB: playlist_share
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      # PostgreSQL 18 images keep their data under /var/lib/postgresql/18.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U playlist -d playlist_share']
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+volumes:
+  postgres-data:

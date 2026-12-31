@@ -1,5 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
+import { getDrizzleToken } from '@nestjs/drizzle';
+import type { Pool } from 'pg';
 import type { Env } from './config/env.schema.js';
 
 // The test environment (vitest.config.ts) provides a valid configuration;
@@ -28,6 +30,18 @@ describe('AppModule configuration', () => {
     expect(config.get('DATABASE_URL', { infer: true })).toBe(
       'postgres://test:test@localhost:5432/playlist_share_test',
     );
+    await moduleRef.close();
+  });
+
+  it('registers a PostgreSQL database on DATABASE_URL without connecting at startup', async () => {
+    vi.stubEnv('DATABASE_URL', 'postgres://app:secret@db.internal:6543/app');
+    const moduleRef = await boot();
+    const db = moduleRef.get<{ $client: Pool }>(getDrizzleToken());
+
+    expect(db.$client.options.connectionString).toBe(
+      'postgres://app:secret@db.internal:6543/app',
+    );
+    expect(db.$client.totalCount).toBe(0);
     await moduleRef.close();
   });
 
