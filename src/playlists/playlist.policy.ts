@@ -8,7 +8,7 @@ export interface OwnedPlaylist {
 
 /**
  * Who may do what to a playlist. Playlists are private to their owner: only
- * the owner may see, change or delete one.
+ * the owner may see, change, delete or share one.
  *
  * These are record abilities: `PlaylistsService` calls them with the loaded
  * playlist. A playlist the caller may not `view` answers 404, as if it didn't
@@ -25,6 +25,11 @@ export class PlaylistPolicy {
   }
 
   delete(user: User, playlist: OwnedPlaylist): boolean {
+    return isOwner(user, playlist);
+  }
+
+  /** Create, replace or revoke the playlist's share link. */
+  share(user: User, playlist: OwnedPlaylist): boolean {
     return isOwner(user, playlist);
   }
 }

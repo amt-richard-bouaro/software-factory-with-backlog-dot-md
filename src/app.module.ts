@@ -8,6 +8,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './db/database.module.js';
 import { PlaylistsModule } from './playlists/playlists.module.js';
+import { ShareLinksModule } from './share-links/share-links.module.js';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { PlaylistsModule } from './playlists/playlists.module.js';
     // policy refuses get 403.
     AuthorizationModule.forRoot(),
     PlaylistsModule,
+    ShareLinksModule,
   ],
   controllers: [AppController],
   providers: [

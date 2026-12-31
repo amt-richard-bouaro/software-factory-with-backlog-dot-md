@@ -48,9 +48,12 @@ describe('envSchema', () => {
     ).toEqual([]);
   });
 
-  it.each(['not a url', 'ftp://example.com'])('rejects PUBLIC_URL=%s', (url) => {
-    expect(issuePaths({ ...valid, PUBLIC_URL: url })).toEqual(['PUBLIC_URL']);
-  });
+  it.each(['not a url', 'ftp://example.com'])(
+    'rejects PUBLIC_URL=%s',
+    (url) => {
+      expect(issuePaths({ ...valid, PUBLIC_URL: url })).toEqual(['PUBLIC_URL']);
+    },
+  );
 
   it('coerces PORT to a number', () => {
     expect(envSchema.parse({ ...valid, PORT: '8080' }).PORT).toBe(8080);

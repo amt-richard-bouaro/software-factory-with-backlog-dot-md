@@ -15,14 +15,14 @@ describe('PlaylistPolicy', () => {
   };
   const playlist = { ownerId: owner.id };
 
-  it.each(['view', 'update', 'delete'] as const)(
+  it.each(['view', 'update', 'delete', 'share'] as const)(
     'lets the owner %s the playlist',
     (ability) => {
       expect(policy[ability](owner, playlist)).toBe(true);
     },
   );
 
-  it.each(['view', 'update', 'delete'] as const)(
+  it.each(['view', 'update', 'delete', 'share'] as const)(
     'does not let another user %s the playlist',
     (ability) => {
       expect(policy[ability](other, playlist)).toBe(false);
