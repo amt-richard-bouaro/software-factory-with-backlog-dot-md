@@ -1,15 +1,15 @@
 ---
 id: TASK-5
 title: Users can create, view, rename and delete playlists
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T11:39:24Z'
+updated_date: '2026-12-31T11:40:33Z'
 field_updated_at:
-  status: '2026-12-31T11:34:59.472Z'
+  status: '2026-12-31T11:40:33.641Z'
   assignee: '2026-12-31T01:17:17.405Z'
-  content: '2026-12-31T11:39:24.364Z'
+  content: '2026-12-31T11:40:33.477Z'
 labels:
   - rice
   - playlists
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T11:39:24Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-31T11:40:33Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -85,6 +88,35 @@ created: 2026-12-31T11:34:59Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-5-users-can-create-view-rename-and-delete`.
+
+---
+
+author: @claude
+created: 2026-12-31T11:40:33Z
+
+---
+
+TASK-5 is finished: signed-in users can now create, list, view, rename and delete their own playlists. All five acceptance criteria are checked on the task. `npm run build`, `npm run lint`, `npm test` (96 tests) and `npm run test:e2e` all pass.
+
+**What changed**
+- **Table:** a new `playlists` table with id, owner, name, optional description and timestamps. Deleting a user deletes their playlists. The migration is `drizzle/20261231113548_create_playlists`.
+- **Endpoints** (in `src/playlists/`), all requiring sign-in:
+  - `POST /playlists` creates a playlist owned by the caller (201).
+  - `GET /playlists` lists the caller's own playlists, newest first.
+  - `GET /playlists/:id` returns a playlist the caller can see; otherwise 404.
+  - `PATCH /playlists/:id` renames it or changes the description (owner only).
+  - `DELETE /playlists/:id` deletes it (204, owner only).
+- **Validation:** the name is trimmed and must be 1–100 characters. The description can be up to 1000 characters, and `null` or an empty string clears it. A PATCH must change at least one of the two. An `ownerId` sent in the body is ignored.
+- **Tests:** HTTP tests run the whole app on PGlite (in-memory Postgres) against the real endpoints. They replace TASK-4's stand-in tests for update and delete. TASK-4's "protected by default" checks moved to `src/authorization.spec.ts`.
+- **README:** a new Playlists section, and an updated Authorization example.
+
+**Decisions to review**
+- **Other users get 404, not 403, on PATCH and DELETE.** A private playlist is reported as missing, so its existence isn't revealed (as AC #3 asks for GET). This changes what TASK-4's README example showed. To support it, `PlaylistPolicy` has a new `view` ability. Someone who can view a playlist but not change it gets 403. That can't happen until share links or invites exist (TASK-7/13), so one test fakes it.
+- **"Private by default" has no database column.** Privacy comes from the policy: only the owner can view. Later tasks would extend who can view rather than switch a flag.
+- **An id that isn't a valid UUID returns 404.** Without that check, Postgres would reject the query and the app would return a 500.
+- **`GET /playlists` is not paginated.** Cursor paging can be added when lists get long.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $1.28.
 
 ---
 <!-- COMMENTS:END -->
