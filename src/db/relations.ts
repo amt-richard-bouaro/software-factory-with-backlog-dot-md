@@ -23,5 +23,12 @@ export const relations = defineRelations(schema, (r) => ({
       from: r.shareLinks.playlistId,
       to: r.playlists.id,
     }),
+    tracks: r.many.tracks(),
+  },
+  tracks: {
+    playlist: r.one.playlists({
+      from: r.tracks.playlistId,
+      to: r.playlists.id,
+    }),
   },
 }));

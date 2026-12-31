@@ -5,12 +5,16 @@
  *
  * Tables arrive with the features that need them.
  */
+import { sql } from 'drizzle-orm';
 import {
+  check,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
   timestamp,
+  unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -88,3 +92,36 @@ export const shareLinks = pgTable('share_links', {
   tokenHash: text('token_hash').notNull().unique(),
   createdAt: timestamptz('created_at').notNull().defaultNow(),
 });
+
+/**
+ * The tracks of a playlist, in order. `position` is 0-based and contiguous
+ * within a playlist (0..n-1); `TracksRepository` keeps it so.
+ *
+ * The unique `(playlist_id, position)` constraint is DEFERRABLE INITIALLY
+ * DEFERRED, added by hand in the migration because Drizzle has no builder for
+ * it: shifting positions checks it at commit rather than row by row, and two
+ * tracks can still never commit with the same position.
+ */
+export const tracks = pgTable(
+  'tracks',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    playlistId: uuid('playlist_id')
+      .notNull()
+      .references(() => playlists.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    /** Trimmed, 1–200 characters (`tracks.schemas.ts`), like `artist`. */
+    title: text().notNull(),
+    artist: text().notNull(),
+    album: text(),
+    durationSeconds: integer('duration_seconds').notNull(),
+    /** An http(s) link to the track, e.g. on Spotify or YouTube. */
+    externalUrl: text('external_url').notNull(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    unique('tracks_playlist_id_position_key').on(t.playlistId, t.position),
+    check('tracks_position_check', sql`${t.position} >= 0`),
+    check('tracks_duration_seconds_check', sql`${t.durationSeconds} > 0`),
+  ],
+);

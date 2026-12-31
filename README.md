@@ -126,7 +126,7 @@ private to its owner (`src/playlists/`):
 | --- | --- |
 | `POST /playlists` `{ name, description? }` | Creates a playlist owned by the caller (201). |
 | `GET /playlists` | The caller's playlists, newest first. |
-| `GET /playlists/:id` | The playlist; 404 if it doesn't exist or isn't the caller's. |
+| `GET /playlists/:id` | The playlist with its `tracks` in order; 404 if it doesn't exist or isn't the caller's. |
 | `PATCH /playlists/:id` `{ name?, description? }` | Renames it or changes the description (200); owner only, 404 for anyone else. |
 | `DELETE /playlists/:id` | Deletes it (204); owner only, 404 for anyone else. |
 
@@ -154,6 +154,29 @@ their playlist. `ShareLinksService.findPlaylistIdByToken()` resolves a token.
 
 `PUBLIC_URL` is where users reach the app; it is required in production and
 defaults to `http://localhost:$PORT` elsewhere.
+
+### Tracks
+
+Changing a playlist's tracks needs the same right as renaming it (owner only
+for now): 404 if the caller can't see the playlist, 403 if they can see but not
+change it. Each change moves the playlist's `updatedAt`.
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /playlists/:id/tracks` `{ title, artist, album?, durationSeconds, externalUrl, position? }` | Adds a track (201) at `position`, moving the tracks from there on down one; at the end when `position` is left out or past the end. |
+| `PATCH /playlists/:id/tracks/:trackId` `{ position }` | Moves the track (200, the moved track); past the end means last. |
+| `DELETE /playlists/:id/tracks/:trackId` | Removes the track (204); the tracks after it move up one. |
+
+`position` is 0-based, and a playlist's tracks are always at 0..n-1.
+`title` and `artist` are trimmed and 1–200 characters; `album` is up to 200
+(`null` or empty means none); `durationSeconds` is a whole number from 1 to
+86400; `externalUrl` is an `http(s)` URL of up to 2048 characters.
+
+Each change runs in one transaction that first locks the playlist's row, so
+concurrent changes to the same playlist apply one after another. The
+`(playlist_id, position)` unique constraint is `DEFERRABLE INITIALLY DEFERRED`
+(added by hand in the migration, as Drizzle can't declare it): shifts are
+checked at commit, and two tracks can never be stored at the same position.
 
 ## Compile and run the project
 
