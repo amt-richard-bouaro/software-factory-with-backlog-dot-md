@@ -79,12 +79,38 @@ Email and password accounts with server-side session cookies, built on
 | `POST /auth/sign-out` | Ends the session and clears the cookie (204); 401 without a session. |
 | `GET /auth/me` | The signed-in user, or 401. |
 
-Every route needs a signed-in user unless it's marked `@Public()`; read the
-user with `@CurrentUser()`. Sessions live in the `sessions` table, so they
+Read the user with `@CurrentUser()`, or `AuthenticationContext.requireUser()`
+in a service. Sessions live in the `sessions` table, so they
 survive restarts; the cookie holds a random token and the table only its
 SHA-256. The cookie is `Secure`: browsers accept it from `http://localhost`,
 but on plain HTTP on another host set `session: { cookie: { secure: false } }`
 in `src/auth/auth.module.ts` (the cookie is then named `sid`).
+
+## Authorization
+
+Every route is closed by default: `@nestjs/authentication`'s global guard
+answers 401 to a caller who isn't signed in, then `@nestjs/authorization`'s
+global guard answers 403 on any handler that declares no check. Each handler
+declares one of:
+
+| Decorator | Who reaches the handler |
+| --- | --- |
+| `@Public()` | Anyone, signed in or not (sign-up, sign-in). |
+| `@Can.Anyone()` | Any signed-in user. The service must then check the records it touches. |
+| `@Can(Policy, 'ability')` | Signed-in users the policy allows; 403 for the rest. |
+
+Record checks live in services, with policies from `src/**/*.policy.ts`.
+`PlaylistPolicy` lets only a playlist's owner update or delete it:
+
+```ts
+const user = this.context.requireUser();                  // AuthenticationContext
+const playlist = await this.repository.findById(id);
+if (!playlist) throw new NotFoundException();             // 404 first
+await this.authorization.authorize(PlaylistPolicy, 'update', user, playlist); // 403 otherwise
+```
+
+At startup the authorization guard logs every handler that declares no check;
+that list should be empty.
 
 ## Compile and run the project
 
