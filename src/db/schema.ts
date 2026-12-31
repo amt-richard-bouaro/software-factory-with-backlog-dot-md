@@ -75,3 +75,16 @@ export const playlists = pgTable(
     index('playlists_owner_id_created_at_idx').on(t.ownerId, t.createdAt),
   ],
 );
+
+/**
+ * A playlist's share link: at most one per playlist. Creating a new one
+ * replaces the row, so the old token stops working; revoking deletes it.
+ */
+export const shareLinks = pgTable('share_links', {
+  playlistId: uuid('playlist_id')
+    .primaryKey()
+    .references(() => playlists.id, { onDelete: 'cascade' }),
+  /** SHA-256 of the token in the link; the token itself is never stored. */
+  tokenHash: text('token_hash').notNull().unique(),
+  createdAt: timestamptz('created_at').notNull().defaultNow(),
+});
