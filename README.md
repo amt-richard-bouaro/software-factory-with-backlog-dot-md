@@ -31,6 +31,42 @@
 $ npm install
 ```
 
+## Database
+
+The app uses PostgreSQL through Drizzle ORM (`@nestjs/drizzle`). A local
+PostgreSQL runs in Docker:
+
+```bash
+$ cp .env.example .env   # DATABASE_URL already points at the local database
+$ npm run db:up          # start PostgreSQL (docker compose) and wait until it's ready
+$ npm run db:migrate     # apply the migrations in drizzle/
+$ npm run db:down        # stop it; the data stays in the postgres-data volume
+```
+
+If port 5432 is taken, set `POSTGRES_PORT` in `.env` and change the port in
+`DATABASE_URL` to match.
+
+Tables are defined in `src/db/schema.ts`. After changing it:
+
+```bash
+$ npm run db:generate -- --name=<what-changed>   # writes drizzle/<timestamp>_<name>/migration.sql
+$ npm run db:migrate                              # applies it to DATABASE_URL
+```
+
+Read and commit the generated SQL. The app doesn't migrate on startup: run
+`npm run db:migrate` as a release step before starting a new version.
+
+Inject the database in any provider:
+
+```ts
+constructor(@InjectDrizzle() private readonly db: Database) {} // Database from src/db/database.ts
+```
+
+Tests use their own throwaway database, so they need neither Docker nor
+`DATABASE_URL`: `createTestDatabase()` (`test/utils/test-database.ts`) starts
+an in-memory PostgreSQL (PGlite) with the migrations applied. Swap it in with
+`.overrideProvider(getDrizzleToken()).useValue(testDb.db)`.
+
 ## Compile and run the project
 
 ```bash
