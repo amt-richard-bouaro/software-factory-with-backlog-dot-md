@@ -2,8 +2,12 @@
 id: TASK-11
 title: Users can save someone else's shared playlist to their library
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
+updated_date: '2026-12-31T13:39:00Z'
+field_updated_at:
+  assignee: '2026-12-31T13:39:00.897Z'
 labels:
   - rice
   - sharing

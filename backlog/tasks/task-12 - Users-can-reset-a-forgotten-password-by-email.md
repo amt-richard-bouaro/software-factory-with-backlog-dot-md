@@ -2,8 +2,12 @@
 id: TASK-12
 title: Users can reset a forgotten password by email
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
+updated_date: '2026-12-31T13:39:10Z'
+field_updated_at:
+  assignee: '2026-12-31T13:39:10.130Z'
 labels:
   - rice
   - auth
