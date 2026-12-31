@@ -206,6 +206,21 @@ now.
 `PUBLIC_URL` is where users reach the app; it is required in production and
 defaults to `http://localhost:$PORT` elsewhere.
 
+## Health checks
+
+Probes for the platform that runs the app (`src/health/`, with
+`@nestjs/terminus`). Both are public.
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /health/live` | Liveness: `200 {"status":"ok"}` while the process answers. Never touches the database, since restarting the app wouldn't fix it. |
+| `GET /health/ready` | Readiness: runs `select 1` on the database (1 s timeout). `200` when it answers, `503` when it fails or hangs. |
+
+A failed check answers `"message": "Database unavailable"` rather than the
+driver's error, which can name hosts and users; the real error is logged by `DatabaseHealthIndicator`.
+On `SIGTERM`, `/health/ready` answers `503` (`"status": "shutting_down"`) for
+2 s before the app closes, so the load balancer stops sending traffic first.
+
 ## Compile and run the project
 
 ```bash
