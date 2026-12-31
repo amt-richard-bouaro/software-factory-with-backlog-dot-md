@@ -61,6 +61,33 @@ export const sessions = pgTable(
 );
 
 /**
+ * Tokens mailed to prove control of an address, for `@nestjs/authentication`
+ * (`DrizzleEmailTokenStore`): password reset links. Each works once (taken
+ * with `DELETE … RETURNING`) and until `expires_at`.
+ */
+export const emailTokens = pgTable(
+  'email_tokens',
+  {
+    /** SHA-256 of the token in the link; the token itself is never stored. */
+    id: text().primaryKey(),
+    purpose: text({ enum: ['password-reset', 'email-verification'] }).notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The address the link was sent to, and the only one it works for. */
+    email: text().notNull(),
+    /** Password resets: SHA-256 of the password hash the link replaces. */
+    fingerprint: text(),
+    createdAt: timestamptz('created_at').notNull(),
+    expiresAt: timestamptz('expires_at').notNull(),
+  },
+  (t) => [
+    index('email_tokens_user_id_idx').on(t.userId),
+    index('email_tokens_expires_at_idx').on(t.expiresAt),
+  ],
+);
+
+/**
  * Playlists. Private to their owner: who else may see or change one is up to
  * `PlaylistPolicy`, not a column here.
  */
