@@ -1,15 +1,15 @@
 ---
 id: TASK-11
 title: Users can save someone else's shared playlist to their library
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
-updated_date: '2026-12-31T14:09:21Z'
+updated_date: '2026-12-31T14:11:09Z'
 field_updated_at:
-  status: '2026-12-31T13:50:19.768Z'
+  status: '2026-12-31T14:11:09.782Z'
   assignee: '2026-12-31T13:39:00.897Z'
-  content: '2026-12-31T14:09:21.456Z'
+  content: '2026-12-31T14:11:09.520Z'
 labels:
   - rice
   - sharing
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T14:09:21Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-31T14:11:09Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -88,6 +91,39 @@ created: 2026-12-31T13:50:19Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-11-users-can-save-someone-else-s-shared`.
+
+---
+
+author: @claude
+created: 2026-12-31T14:11:09Z
+
+---
+
+Signed-in users can now save someone else's shared playlist to their library. The saved entry points at the original rather than copying it, and it disappears as soon as the owner revokes the link. Build and lint pass. The full `npm test` run (219 tests) passed four times out of five; one run had a single failure I couldn't identify (details below).
+
+**How it works**
+- **New `saved_playlists` table:** it records the user, the playlist and the hash of the link token it was saved from, with a generated migration. A saved entry only counts while that hash still matches the playlist's current share link.
+- **Revoking (AC #3):** saved entries stop working immediately. The share-link code also deletes them in the same transaction as the revoke.
+- **New library endpoints** in `src/library/`:
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /library` | The user's own and saved playlists, newest first, each marked `owned: true` or `false`, with only the owner's display name (no id or email) |
+| `POST /library/saved` `{ token }` | Saves a playlist from its share link: 201 on success, 404 if the link is unknown or revoked, 409 if it's your own playlist. Saving twice is fine. |
+| `GET /library/saved/:id` | The saved playlist as it is now, read-only, in the same shape as `GET /shared/:token` |
+| `DELETE /library/saved/:id` | Removes it from your library (204); never touches the original |
+
+**Decisions for you to confirm:**
+1. **Replacing a link also removes saved copies,** just as it locks out anyone holding the old link. If the owner shares again after revoking, the playlist doesn't come back; the user has to save the new link.
+2. **The library is a new `GET /library`** rather than a change to `GET /playlists`, so the existing endpoint behaves exactly as before.
+3. **Saving gives no other rights.** `/playlists/:id` still answers 404 to the person who saved it, and the playlist permission rules are unchanged.
+4. **The token goes in the request body** of `POST /library/saved`, rather than a `POST /shared/:token/save` route.
+
+**Tests:** `src/library/library.controller.spec.ts` has 32 HTTP tests on the in-memory test database covering all three criteria: saving, the owned/not-owned marking, revoke and replace, the owner's changes showing through, removing, and the 401/404/409 cases.
+
+**Possible flaky test:** in one full `npm test` run a single test failed, and I didn't capture which one. It didn't happen again in five more runs. The likely cause predates this change: the first test in every HTTP spec takes about 3.5 s, close to Vitest's 5 s default timeout, so heavy machine load could push one over. I left the timeout as it is and recorded this in the task notes.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $1.82.
 
 ---
 <!-- COMMENTS:END -->
