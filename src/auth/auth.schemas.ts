@@ -16,11 +16,14 @@ const displayName = z
   .nullish()
   .transform((value) => value || null);
 
+// Strength rules apply where a password is chosen (sign-up, reset), not at
+// sign-in, so passwords set under older rules still sign in. 128 is far
+// below PasswordHasher's 4 KiB limit.
+const newPassword = z.string().min(8).max(128);
+
 export const signUpSchema = z.object({
   email,
-  // Strength rules apply at sign-up only, so passwords set under older
-  // rules still sign in. 128 is far below PasswordHasher's 4 KiB limit.
-  password: z.string().min(8).max(128),
+  password: newPassword,
   displayName,
 });
 export type SignUp = z.infer<typeof signUpSchema>;
@@ -30,3 +33,14 @@ export const signInSchema = z.object({
   password: z.string().min(1).max(1024),
 });
 export type SignIn = z.infer<typeof signInSchema>;
+
+/** Any well-formed address: whether it has an account is never told. */
+export const requestPasswordResetSchema = z.object({ email });
+export type RequestPasswordReset = z.infer<typeof requestPasswordResetSchema>;
+
+export const resetPasswordSchema = z.object({
+  /** The `token` query parameter of the emailed link. */
+  token: z.string().min(1).max(256),
+  password: newPassword,
+});
+export type ResetPassword = z.infer<typeof resetPasswordSchema>;

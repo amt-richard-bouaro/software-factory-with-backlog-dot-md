@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Get,
@@ -6,12 +7,21 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
-import { CurrentUser, Public, SignInService } from '@nestjs/authentication';
+import {
+  CurrentUser,
+  PasswordResetService,
+  Public,
+  SignInService,
+} from '@nestjs/authentication';
 import { Can } from '@nestjs/authorization';
 import type { User } from '../users/user.js';
 import {
+  requestPasswordResetSchema,
+  resetPasswordSchema,
   signInSchema,
   signUpSchema,
+  type RequestPasswordReset,
+  type ResetPassword,
   type SignIn,
   type SignUp,
 } from './auth.schemas.js';
@@ -22,6 +32,7 @@ export class AuthController {
   constructor(
     private readonly credentials: CredentialsService,
     private readonly signInService: SignInService,
+    private readonly passwordResets: PasswordResetService,
   ) {}
 
   /** 201 with the new user; 409 when the email is taken. Doesn't sign in. */
@@ -53,6 +64,41 @@ export class AuthController {
   async signOut(): Promise<void> {
     if (!(await this.signInService.signOut())) {
       throw new UnauthorizedException();
+    }
+  }
+
+  /**
+   * "Forgot your password?": emails a reset link if the address has an
+   * account. 202 for every well-formed address, before the account is even
+   * looked up, so neither the answer nor its timing tells which addresses
+   * are registered.
+   */
+  @Public()
+  @Post('password-reset')
+  @HttpCode(202)
+  requestPasswordReset(
+    @Body({ schema: requestPasswordResetSchema }) body: RequestPasswordReset,
+  ): void {
+    this.passwordResets.request(body.email);
+  }
+
+  /**
+   * Sets a new password with the token from the emailed link, and ends every
+   * session of the user. The link works once, within its lifetime, and only
+   * while the account keeps the address and password it was sent for: 400
+   * otherwise. Doesn't sign in.
+   */
+  @Public()
+  @Post('password-reset/confirm')
+  @HttpCode(204)
+  async resetPassword(
+    @Body({ schema: resetPasswordSchema }) body: ResetPassword,
+  ): Promise<void> {
+    const result = await this.passwordResets.reset(body.token, body.password);
+    if (!result) {
+      throw new BadRequestException(
+        'This reset link is invalid or has expired',
+      );
     }
   }
 
