@@ -1,13 +1,15 @@
 ---
 id: TASK-6
 title: Users can add, remove and reorder tracks in a playlist
-status: To Do
+status: In Progress
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:17:27Z'
+updated_date: '2026-12-31T11:42:13Z'
 field_updated_at:
+  status: '2026-12-31T11:42:13.662Z'
   assignee: '2026-12-31T01:17:27.915Z'
+  content: '2026-12-31T11:42:13.858Z'
 labels:
   - rice
   - playlists
@@ -22,6 +24,9 @@ ordinal: 6000
 workflow_history:
   - at: '2026-12-30T17:39:09Z'
     status: To Do
+  - at: '2026-12-31T11:42:13Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -45,3 +50,16 @@ Tracks stored per playlist with title, artist, optional album, duration and an e
 - [ ] #4 GET /playlists/:id includes tracks in order
 - [ ] #5 Concurrent reorders do not produce duplicate positions
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T11:42:13Z
+
+---
+
+Picked up by backlog-orchestrator on branch `claude/task-6-users-can-add-remove-and-reorder-tracks`.
+
+---
+<!-- COMMENTS:END -->
