@@ -2,8 +2,12 @@
 id: TASK-3
 title: Users can sign up, sign in and sign out
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
+updated_date: '2026-12-31T01:16:53Z'
+field_updated_at:
+  assignee: '2026-12-31T01:16:53.298Z'
 labels:
   - rice
   - auth
