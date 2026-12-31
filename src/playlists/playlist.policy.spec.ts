@@ -1,0 +1,31 @@
+import type { User } from '../users/user.js';
+import { PlaylistPolicy } from './playlist.policy.js';
+
+describe('PlaylistPolicy', () => {
+  const policy = new PlaylistPolicy();
+  const owner: User = {
+    id: 'owner-id',
+    email: 'ann@example.com',
+    createdAt: new Date(),
+  };
+  const other: User = {
+    id: 'other-id',
+    email: 'bob@example.com',
+    createdAt: new Date(),
+  };
+  const playlist = { ownerId: owner.id };
+
+  it.each(['update', 'delete'] as const)(
+    'lets the owner %s the playlist',
+    (ability) => {
+      expect(policy[ability](owner, playlist)).toBe(true);
+    },
+  );
+
+  it.each(['update', 'delete'] as const)(
+    'does not let another user %s the playlist',
+    (ability) => {
+      expect(policy[ability](other, playlist)).toBe(false);
+    },
+  );
+});
