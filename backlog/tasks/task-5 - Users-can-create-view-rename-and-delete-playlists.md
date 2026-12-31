@@ -1,13 +1,13 @@
 ---
 id: TASK-5
 title: Users can create, view, rename and delete playlists
-status: In Review
+status: Done
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T11:40:33Z'
+updated_date: '2026-12-31T11:42:06Z'
 field_updated_at:
-  status: '2026-12-31T11:40:33.641Z'
+  status: '2026-12-31T11:42:06.309Z'
   assignee: '2026-12-31T01:17:17.405Z'
   content: '2026-12-31T11:40:33.477Z'
 labels:
@@ -32,6 +32,9 @@ workflow_history:
   - at: '2026-12-31T11:40:33Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T11:42:06Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description
