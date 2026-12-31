@@ -1,15 +1,15 @@
 ---
 id: TASK-7
 title: Owners can create and revoke a share link for a playlist
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T11:47:37Z'
+updated_date: '2026-12-31T11:48:44Z'
 field_updated_at:
-  status: '2026-12-31T11:42:13.594Z'
+  status: '2026-12-31T11:48:44.298Z'
   assignee: '2026-12-31T01:17:36.990Z'
-  content: '2026-12-31T11:47:37.514Z'
+  content: '2026-12-31T11:48:44.098Z'
 labels:
   - rice
   - sharing
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T11:47:37Z'
     checked: {ac: [1, 2, 3, 4]}
+  - at: '2026-12-31T11:48:44Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -86,6 +89,34 @@ created: 2026-12-31T11:42:13Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-7-owners-can-create-and-revoke-a-share`.
+
+---
+
+author: @claude
+created: 2026-12-31T11:48:44Z
+
+---
+
+I built TASK-7: owners can now create and revoke a share link for a playlist. `npm run build`, `npm run lint`, `npm test` (123 tests) and `npm run test:e2e` all pass. The work is in three commits.
+
+**Endpoints** (in `src/share-links/`):
+- `POST /playlists/:id/share-link` returns 201 with `{ url, createdAt }`. The URL is `<PUBLIC_URL>/shared/<token>`, matching the `GET /shared/:token` route TASK-8 will add. Each playlist has at most one link, so a new one replaces the old one and the old one stops working.
+- `DELETE /playlists/:id/share-link` revokes the link and returns 204, even when there is no link.
+- Only the owner can use either route, through a new `PlaylistPolicy.share` check. Other users get 404 if they can't see the playlist and 403 if they can see it but aren't the owner, the same as for rename and delete. Signed-out callers get 401.
+
+**Token:** 32 random bytes encoded as 43 URL-safe characters, with no connection to the playlist ID. The new `share_links` table stores only a SHA-256 hash of it, the same approach as session cookies. Links are deleted along with their playlist.
+
+**Things to check:**
+- **The link is shown only once.** Because only the hash is stored, there is no way to fetch the current link later. An owner who loses it has to create a new one, which breaks the old one.
+- **New setting `PUBLIC_URL`.** It is required when `NODE_ENV=production` and defaults to `http://localhost:$PORT` otherwise. Any production deploy now has to set it or the app won't start. I didn't build the URL from the request's Host header because a client can fake that.
+- **Links never expire.** The task says expiry is undecided and no criterion asks for it.
+- **"Old links stop working" is tested without a public route.** The public route that opens a link is TASK-8. For now, `ShareLinksService.findPlaylistIdByToken()` looks up a token, TASK-8 can reuse it, and the tests check it returns nothing for revoked or replaced links.
+- `PlaylistsModule` now exports `PlaylistsService`, so the share-link code reuses its existing "can this user see this playlist" check.
+- `tsc --noEmit -p tsconfig.json` reports 3 errors in `src/db/database.spec.ts`. They were there before this change, and that file isn't part of the build.
+
+All four acceptance criteria are checked off, and the plan and these decisions are recorded on the task.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $1.44.
 
 ---
 <!-- COMMENTS:END -->
