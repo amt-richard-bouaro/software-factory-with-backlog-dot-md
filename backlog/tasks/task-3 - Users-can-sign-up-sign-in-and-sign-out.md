@@ -1,13 +1,15 @@
 ---
 id: TASK-3
 title: Users can sign up, sign in and sign out
-status: To Do
+status: In Progress
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:16:53Z'
+updated_date: '2026-12-31T01:21:44Z'
 field_updated_at:
+  status: '2026-12-31T01:21:44.604Z'
   assignee: '2026-12-31T01:16:53.298Z'
+  content: '2026-12-31T01:21:44.687Z'
 labels:
   - rice
   - auth
@@ -22,6 +24,9 @@ ordinal: 3000
 workflow_history:
   - at: '2026-12-30T17:39:09Z'
     status: To Do
+  - at: '2026-12-31T01:21:44Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -45,3 +50,16 @@ Users table plus email/password sign-up, sign-in, sign-out and current-user endp
 - [ ] #4 GET /auth/me returns the signed-in user or 401
 - [ ] #5 Sessions persist across app restarts
 <!-- AC:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @claude
+created: 2026-12-31T01:21:44Z
+
+---
+
+Picked up by backlog-orchestrator on branch `claude/task-3-users-can-sign-up-sign-in-and-sign-out`.
+
+---
+<!-- COMMENTS:END -->
