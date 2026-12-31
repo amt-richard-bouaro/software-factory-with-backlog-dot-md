@@ -6,4 +6,9 @@ import * as schema from './schema.js';
  * (`db.query.<table>.findMany({ with: ... })`). Foreign keys themselves come
  * from `references()` in the schema.
  */
-export const relations = defineRelations(schema);
+export const relations = defineRelations(schema, (r) => ({
+  users: { sessions: r.many.sessions() },
+  sessions: {
+    user: r.one.users({ from: r.sessions.userId, to: r.users.id }),
+  },
+}));

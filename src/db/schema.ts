@@ -5,4 +5,48 @@
  *
  * Tables arrive with the features that need them.
  */
-export {};
+import {
+  index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
+} from 'drizzle-orm/pg-core';
+
+const timestamptz = (name: string) =>
+  timestamp(name, { withTimezone: true, mode: 'date' });
+
+export const users = pgTable('users', {
+  id: uuid().primaryKey().defaultRandom(),
+  /** Stored trimmed and lower-cased, so the unique constraint ignores case. */
+  email: text().notNull().unique(),
+  /** scrypt hash from `PasswordHasher`. Never leaves `UsersRepository`. */
+  passwordHash: text('password_hash').notNull(),
+  createdAt: timestamptz('created_at').notNull().defaultNow(),
+});
+
+/**
+ * Server-side sessions for `@nestjs/authentication` (`DrizzleSessionStore`).
+ * Kept in PostgreSQL so they survive restarts and are shared by every
+ * instance.
+ */
+export const sessions = pgTable(
+  'sessions',
+  {
+    /** SHA-256 of the cookie token; the token itself is never stored. */
+    id: text().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: timestamptz('created_at').notNull(),
+    expiresAt: timestamptz('expires_at').notNull(),
+    lastActiveAt: timestamptz('last_active_at').notNull(),
+    mfa: text({ enum: ['pending', 'verified'] }),
+    metadata: jsonb().$type<Record<string, unknown>>(),
+  },
+  (t) => [
+    index('sessions_user_id_idx').on(t.userId),
+    index('sessions_expires_at_idx').on(t.expiresAt),
+  ],
+);

@@ -67,6 +67,25 @@ Tests use their own throwaway database, so they need neither Docker nor
 an in-memory PostgreSQL (PGlite) with the migrations applied. Swap it in with
 `.overrideProvider(getDrizzleToken()).useValue(testDb.db)`.
 
+## Authentication
+
+Email and password accounts with server-side session cookies, built on
+`@nestjs/authentication` (`src/auth/`):
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /auth/sign-up` `{ email, password }` | Creates the user (201); 409 if the email is taken. Doesn't sign in. |
+| `POST /auth/sign-in` `{ email, password }` | Sets the `__Host-sid` session cookie (200); 401 `Invalid email or password` otherwise. |
+| `POST /auth/sign-out` | Ends the session and clears the cookie (204); 401 without a session. |
+| `GET /auth/me` | The signed-in user, or 401. |
+
+Every route needs a signed-in user unless it's marked `@Public()`; read the
+user with `@CurrentUser()`. Sessions live in the `sessions` table, so they
+survive restarts; the cookie holds a random token and the table only its
+SHA-256. The cookie is `Secure`: browsers accept it from `http://localhost`,
+but on plain HTTP on another host set `session: { cookie: { secure: false } }`
+in `src/auth/auth.module.ts` (the cookie is then named `sid`).
+
 ## Compile and run the project
 
 ```bash
