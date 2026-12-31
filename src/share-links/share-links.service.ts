@@ -6,7 +6,10 @@ import type { Env } from '../config/env.schema.js';
 import { PlaylistPolicy } from '../playlists/playlist.policy.js';
 import { PlaylistsService } from '../playlists/playlists.service.js';
 import { newShareToken } from './share-link-token.js';
-import { ShareLinksRepository } from './share-links.repository.js';
+import {
+  ShareLinksRepository,
+  type ResolvedShareLink,
+} from './share-links.repository.js';
 import type { SharedPlaylist } from './shared-playlist.js';
 
 /** A share link as the API returns it, once, when it is created. */
@@ -68,6 +71,26 @@ export class ShareLinksService {
    */
   findPlaylistIdByToken(token: string): Promise<string | null> {
     return this.repository.findPlaylistIdByToken(token);
+  }
+
+  /**
+   * The link a token opens: its playlist, the playlist's owner and the
+   * token's hash. `null` when the token is unknown, revoked or replaced.
+   * Doesn't need a signed-in user.
+   */
+  findLinkByToken(token: string): Promise<ResolvedShareLink | null> {
+    return this.repository.findLinkByToken(token);
+  }
+
+  /**
+   * What `GET /shared/:token` shows, for the link whose token has this hash;
+   * `null` once that link is revoked or replaced. For callers that keep the
+   * hash rather than the token, e.g. saved playlists.
+   */
+  findSharedPlaylistByTokenHash(
+    tokenHash: string,
+  ): Promise<SharedPlaylist | null> {
+    return this.repository.findSharedPlaylistByTokenHash(tokenHash);
   }
 
   private async authorizeShare(playlistId: string) {
