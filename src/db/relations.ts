@@ -7,8 +7,11 @@ import * as schema from './schema.js';
  * from `references()` in the schema.
  */
 export const relations = defineRelations(schema, (r) => ({
-  users: { sessions: r.many.sessions() },
+  users: { sessions: r.many.sessions(), playlists: r.many.playlists() },
   sessions: {
     user: r.one.users({ from: r.sessions.userId, to: r.users.id }),
+  },
+  playlists: {
+    owner: r.one.users({ from: r.playlists.ownerId, to: r.users.id }),
   },
 }));
