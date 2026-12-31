@@ -1,13 +1,13 @@
 ---
 id: TASK-7
 title: Owners can create and revoke a share link for a playlist
-status: In Review
+status: Done
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T11:48:44Z'
+updated_date: '2026-12-31T12:48:54Z'
 field_updated_at:
-  status: '2026-12-31T11:48:44.298Z'
+  status: '2026-12-31T12:48:54.888Z'
   assignee: '2026-12-31T01:17:36.990Z'
   content: '2026-12-31T11:48:44.098Z'
 labels:
@@ -32,6 +32,9 @@ workflow_history:
   - at: '2026-12-31T11:48:44Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T12:48:54Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description
