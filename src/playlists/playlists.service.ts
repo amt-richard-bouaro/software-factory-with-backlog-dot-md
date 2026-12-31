@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { AuthenticationContext } from '@nestjs/authentication';
 import { AuthorizationService } from '@nestjs/authorization';
 import type { User } from '../users/user.js';
-import type { Playlist } from './playlist.js';
+import type { Playlist, PlaylistWithTracks } from './playlist.js';
 import { PlaylistPolicy } from './playlist.policy.js';
 import type { CreatePlaylist, UpdatePlaylist } from './playlists.schemas.js';
 import { PlaylistsRepository } from './playlists.repository.js';
+import { TracksRepository } from './tracks.repository.js';
 
 /**
  * Playlists of the signed-in user. Every record check goes through
@@ -16,6 +17,7 @@ import { PlaylistsRepository } from './playlists.repository.js';
 export class PlaylistsService {
   constructor(
     private readonly repository: PlaylistsRepository,
+    private readonly tracks: TracksRepository,
     private readonly authorization: AuthorizationService,
     private readonly context: AuthenticationContext,
   ) {}
@@ -32,11 +34,17 @@ export class PlaylistsService {
     return this.repository.findByOwner(user.id);
   }
 
-  findOne(id: string): Promise<Playlist> {
-    return this.findVisible(this.context.requireUser(), id);
+  /** The playlist with its tracks in order. */
+  async findOne(id: string): Promise<PlaylistWithTracks> {
+    const playlist = await this.findVisible(this.context.requireUser(), id);
+    return { ...playlist, tracks: await this.tracks.findByPlaylist(id) };
   }
 
-  async update(id: string, changes: UpdatePlaylist): Promise<Playlist> {
+  /**
+   * The playlist, if the caller may change it (its details or its tracks):
+   * 404 if they may not see it, 403 if they may see but not change it.
+   */
+  async findEditable(id: string): Promise<Playlist> {
     const user = this.context.requireUser();
     const playlist = await this.findVisible(user, id);
     await this.authorization.authorize(
@@ -45,6 +53,11 @@ export class PlaylistsService {
       user,
       playlist,
     );
+    return playlist;
+  }
+
+  async update(id: string, changes: UpdatePlaylist): Promise<Playlist> {
+    const playlist = await this.findEditable(id);
     // Deleted since it was loaded: gone, like any missing playlist.
     const updated = await this.repository.update(playlist.id, changes);
     if (!updated) throw new NotFoundException();
