@@ -1,15 +1,15 @@
 ---
 id: TASK-6
 title: Users can add, remove and reorder tracks in a playlist
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T11:51:01Z'
+updated_date: '2026-12-31T11:52:44Z'
 field_updated_at:
-  status: '2026-12-31T11:42:13.662Z'
+  status: '2026-12-31T11:52:44.819Z'
   assignee: '2026-12-31T01:17:27.915Z'
-  content: '2026-12-31T11:51:01.535Z'
+  content: '2026-12-31T11:52:44.623Z'
 labels:
   - rice
   - playlists
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T11:51:01Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-31T11:52:44Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -87,6 +90,38 @@ created: 2026-12-31T11:42:13Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-6-users-can-add-remove-and-reorder-tracks`.
+
+---
+
+author: @claude
+created: 2026-12-31T11:52:44Z
+
+---
+
+Users can now add, remove and reorder tracks in a playlist, and `GET /playlists/:id` returns them in order. All five acceptance criteria are checked. `npm run build`, `npm run lint` and `npm test` pass (154 tests).
+
+**What changed**
+- **New table:** `tracks` stores title, artist, an optional album, `durationSeconds`, `externalUrl` and a 0-based `position`. Deleting a playlist deletes its tracks.
+- **Endpoints:**
+  - `POST /playlists/:id/tracks` adds a track at the end, or at `position` if one is given, and moves the later tracks down.
+  - `PATCH /playlists/:id/tracks/:trackId` takes `{ position }` and returns the moved track.
+  - `DELETE /playlists/:id/tracks/:trackId` removes the track and closes the gap.
+- **Access:** changing tracks needs the same right as renaming the playlist. A caller who can't see the playlist gets 404; one who can see it but not change it gets 403.
+- **Concurrent edits:** each change runs in one transaction that first locks the playlist's row, so changes to the same playlist happen one at a time. This also updates the playlist's `updatedAt`. As a final check, the database refuses to store two tracks at the same position in a playlist.
+- **Testing the locking:** the test database used by the specs runs transactions one at a time, so those tests only check the end result. I also ran a throwaway script, not committed, against a real PostgreSQL container: 240 changes at once over 20 connections left positions in order with no gaps and no errors. With the lock removed, the same script failed.
+
+**Choices worth checking**
+- **Hand-edited migration:** Drizzle can't declare a constraint that is checked at commit, so I added that to the generated SQL myself. Running `drizzle-kit generate` again reports no changes.
+- **Out-of-range positions:** a position past the end is treated as the end rather than rejected, which is kinder to clients working from a stale view. Negative or fractional positions get a 400.
+- **Duration:** the task just said "duration"; I chose whole seconds, from 1 to 86400 (24 hours).
+- **Required fields:** title, artist, duration and link are all required. TASK-14 (filling details in from a link) may want some of them optional.
+- **`PATCH` scope:** the track `PATCH` only changes the position. Editing a track's details isn't included.
+- **Where tracks appear:** only the single-playlist `GET` includes `tracks`; the list endpoint and the create and rename responses don't. Existing tests that compare `GET` to `POST` now expect an extra `tracks: []`.
+- **Rename path:** `PATCH /playlists/:id` now goes through the same new permission check as tracks (`findEditable`). Its behaviour is unchanged.
+
+Running the type checker over the specs reports 3 errors in `src/db/database.spec.ts`. I didn't touch that file, and `npm run build` doesn't compile specs. The README has the new endpoints, and the task notes cover all of the above.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $1.71.
 
 ---
 <!-- COMMENTS:END -->
