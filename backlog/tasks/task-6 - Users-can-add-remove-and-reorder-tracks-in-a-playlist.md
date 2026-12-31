@@ -1,13 +1,13 @@
 ---
 id: TASK-6
 title: Users can add, remove and reorder tracks in a playlist
-status: In Review
+status: Done
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T11:52:44Z'
+updated_date: '2026-12-31T12:34:14Z'
 field_updated_at:
-  status: '2026-12-31T11:52:44.819Z'
+  status: '2026-12-31T12:34:14.260Z'
   assignee: '2026-12-31T01:17:27.915Z'
   content: '2026-12-31T11:52:44.623Z'
 labels:
@@ -32,6 +32,9 @@ workflow_history:
   - at: '2026-12-31T11:52:44Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T12:34:14Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description
