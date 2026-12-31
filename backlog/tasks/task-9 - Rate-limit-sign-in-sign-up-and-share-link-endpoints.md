@@ -1,15 +1,15 @@
 ---
 id: TASK-9
 title: Rate-limit sign-in, sign-up and share-link endpoints
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
-updated_date: '2026-12-31T13:50:20Z'
+updated_date: '2026-12-31T13:52:04Z'
 field_updated_at:
-  status: '2026-12-31T13:39:06.324Z'
+  status: '2026-12-31T13:52:04.968Z'
   assignee: '2026-12-31T13:38:42.125Z'
-  content: '2026-12-31T13:50:20.169Z'
+  content: '2026-12-31T13:52:04.740Z'
 labels:
   - rice
   - security
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T13:50:20Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-31T13:52:04Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -93,6 +96,35 @@ created: 2026-12-31T13:39:06Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-9-rate-limit-sign-in-sign-up-and-share`.
+
+---
+
+author: @claude
+created: 2026-12-31T13:52:04Z
+
+---
+
+I added rate limiting with `@nestjs/throttler` 6.8. All three acceptance criteria are met and checked off on the task, and the work is committed on the branch in two commits.
+
+**Limits per route.** The task gave no numbers, so I picked these. They are fixed values in `src/rate-limit/rate-limits.ts`, not settings you can change through environment variables.
+
+| Route | Limit |
+| --- | --- |
+| Every route (a baseline for the tighter limits) | 100 requests a minute per IP |
+| `POST /auth/sign-in`, `POST /auth/sign-up` | 10 a minute per IP, and 5 a minute per email |
+| `GET /shared/:token` | 30 a minute per IP; failed guesses at unknown tokens count too |
+
+- **Per-email counting:** the email is trimmed and lower-cased the same way sign-up and sign-in already do it, so `Ann@Example.com` and `ann@example.com` share one counter. Sign-in and sign-up each have their own budget.
+- **`Retry-After`:** the library only sends the plain `Retry-After` header for its unnamed limit. A small subclass of its guard (`RateLimitGuard`) now adds it, in seconds, to every 429.
+- **Order:** the rate-limit check runs before sign-in checks, so requests that would be refused as not signed in are still counted. An anonymous client over the limit gets 429 rather than 401.
+
+**For the reviewer:**
+- **Account lockout:** anyone can stop a given account from signing in for up to a minute by sending 5 bad attempts with its email. That is the usual cost of limiting per account.
+- **Not ready for several servers or a proxy yet:** counts are kept in memory on each server, so more than one instance needs shared storage such as Redis. `main.ts` also doesn't set `trust proxy`, so behind a load balancer every client would share the proxy's IP and one budget. I didn't set it, because the right value depends on the deployment, and setting it without a proxy would let clients fake their IP.
+
+**Tests:** 11 new HTTP tests in `src/rate-limit/rate-limit.spec.ts`. `npm run build`, `npm run lint`, `npm test` and `npm run test:e2e` all pass. In one of four full test runs, the first test in `src/db/database.spec.ts`, which I didn't touch, failed; it looked like a timeout while the whole suite ran in parallel. It passed on the other three runs, and the details are in the task notes.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $1.15.
 
 ---
 <!-- COMMENTS:END -->
