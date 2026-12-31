@@ -1,15 +1,15 @@
 ---
 id: TASK-3
 title: Users can sign up, sign in and sign out
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:27:08Z'
+updated_date: '2026-12-31T01:27:41Z'
 field_updated_at:
-  status: '2026-12-31T01:21:44.604Z'
+  status: '2026-12-31T01:27:41.568Z'
   assignee: '2026-12-31T01:16:53.298Z'
-  content: '2026-12-31T01:27:08.912Z'
+  content: '2026-12-31T01:27:41.488Z'
 labels:
   - rice
   - auth
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T01:27:08Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-31T01:27:41Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -89,6 +92,36 @@ created: 2026-12-31T01:21:44Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-3-users-can-sign-up-sign-in-and-sign-out`.
+
+---
+
+author: @claude
+created: 2026-12-31T01:27:41Z
+
+---
+
+TASK-3 is done and committed in two commits on the branch. `npm run build`, `npm run lint` and `npm test` (48 tests) all pass, and so does `npm run test:e2e`.
+
+**What was built** (with `@nestjs/authentication` 1.1.0):
+- **`POST /auth/sign-up`** creates the user with a scrypt-hashed password and returns 201. A duplicate email gets 409, whatever its letter case, because emails are trimmed and lower-cased before they're stored.
+- **`POST /auth/sign-in`** returns 200 and sets an HttpOnly, Secure `__Host-sid` cookie. A wrong password and an unknown email get the same 401 body. Unknown emails are still checked against a dummy hash, so response time doesn't reveal which emails exist; a test covers this.
+- **`POST /auth/sign-out`** deletes the session and clears the cookie (204). Without a session it returns 401.
+- **`GET /auth/me`** returns the signed-in user, or 401.
+- **Sessions survive restarts:** they're stored in a new `sessions` table in PostgreSQL. The table holds only a hash of the cookie, never the cookie itself. The store passes the package's own test suite for session stores, and the HTTP tests include a restart on the same database and a boot with `NODE_ENV=production`.
+- **Migration:** `drizzle/20261231012316_create_users_and_sessions` adds the `users` and `sessions` tables. Run `npm run db:migrate` before deploying.
+
+**Decisions for you to check:**
+- **Session store:** I used PostgreSQL, which was the open question behind the task's 0.8 confidence. It needs no new infrastructure, and Redis could replace it later without changing the rest of the code.
+- **Every route now needs sign-in by default:** the package's global guard does this. I marked the sample `GET /` as public. TASK-4 should import `AuthorizationModule` after `AuthModule`.
+- **Sign-up doesn't sign the user in;** the client calls sign-in afterwards. The 409 reveals that an email is registered; TASK-9's rate limiting will slow anyone probing for emails.
+- **Password rules:** 8–128 characters, checked at sign-up only, so a later rule change won't lock existing users out.
+- **`SESSION_SECRET` is now unused:** sessions are random server-side tokens, not signed cookies. I left it in the env schema, but its comment ("used to sign session cookies") is now wrong. I suggest removing it in a follow-up.
+- **Concurrency isn't really tested:** the in-memory test database has a single connection, so the store's concurrency tests don't actually run in parallel. They're worth one run against a real pooled PostgreSQL.
+- **Existing type errors:** `src/db/database.spec.ts` has 3 type errors that were there before this change. They show up only when type-checking the spec files directly; build and lint don't check specs. I didn't touch them.
+
+All of this is also in the task notes.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $2.14.
 
 ---
 <!-- COMMENTS:END -->
