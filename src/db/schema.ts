@@ -12,6 +12,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
@@ -97,6 +98,33 @@ export const shareLinks = pgTable('share_links', {
   tokenHash: text('token_hash').notNull().unique(),
   createdAt: timestamptz('created_at').notNull().defaultNow(),
 });
+
+/**
+ * Someone else's shared playlist that a user keeps in their library. It
+ * follows the original, so no tracks are copied.
+ *
+ * `token_hash` is the hash of the link it was saved from. The row grants
+ * access only while that is still the playlist's link (`share_links` has the
+ * same hash): revoking or replacing the link cuts it off at once, and
+ * `ShareLinksRepository` then deletes the dead rows.
+ */
+export const savedPlaylists = pgTable(
+  'saved_playlists',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    playlistId: uuid('playlist_id')
+      .notNull()
+      .references(() => playlists.id, { onDelete: 'cascade' }),
+    tokenHash: text('token_hash').notNull(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.playlistId] }),
+    index('saved_playlists_playlist_id_idx').on(t.playlistId),
+  ],
+);
 
 /**
  * The tracks of a playlist, in order. `position` is 0-based and contiguous
