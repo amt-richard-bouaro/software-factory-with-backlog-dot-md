@@ -18,8 +18,42 @@ describe('envSchema', () => {
       ...valid,
       NODE_ENV: 'development',
       PORT: 3000,
+      PUBLIC_URL: 'http://localhost:3000',
     });
   });
+
+  it('defaults PUBLIC_URL to localhost on PORT', () => {
+    expect(envSchema.parse({ ...valid, PORT: '8080' }).PUBLIC_URL).toBe(
+      'http://localhost:8080',
+    );
+  });
+
+  it('drops a trailing slash from PUBLIC_URL', () => {
+    expect(
+      envSchema.parse({ ...valid, PUBLIC_URL: 'https://example.com/app/' })
+        .PUBLIC_URL,
+    ).toBe('https://example.com/app');
+  });
+
+  it('requires PUBLIC_URL in production', () => {
+    expect(issuePaths({ ...valid, NODE_ENV: 'production' })).toEqual([
+      'PUBLIC_URL',
+    ]);
+    expect(
+      issuePaths({
+        ...valid,
+        NODE_ENV: 'production',
+        PUBLIC_URL: 'https://example.com',
+      }),
+    ).toEqual([]);
+  });
+
+  it.each(['not a url', 'ftp://example.com'])(
+    'rejects PUBLIC_URL=%s',
+    (url) => {
+      expect(issuePaths({ ...valid, PUBLIC_URL: url })).toEqual(['PUBLIC_URL']);
+    },
+  );
 
   it('coerces PORT to a number', () => {
     expect(envSchema.parse({ ...valid, PORT: '8080' }).PORT).toBe(8080);

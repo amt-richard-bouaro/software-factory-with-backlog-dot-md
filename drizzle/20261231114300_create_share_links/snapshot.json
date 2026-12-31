@@ -1,0 +1,160 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "2a2bc5ed-0265-4619-8254-a0021c057c35",
+  "prevIds": [
+    "1f4968fc-8399-4387-ade8-3349ec34135c"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "share_links"
+      ],
+      "writes": [
+        "s|tbl|public.share_links",
+        "n|tbl|public.share_links",
+        "e|tbl|public.share_links",
+        "n|rel|public.share_links",
+        "n|type|public.share_links",
+        "n|rel|public.share_links_pkey",
+        "n|rel|public.share_links_token_hash_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "share_links"
+      ],
+      "writes": [
+        "s|fk|public.share_links.share_links_playlist_id_playlists_id_fkey",
+        "n|fk|public.share_links.share_links_playlist_id_playlists_id_fkey",
+        "e|fk|public.share_links.share_links_playlist_id_playlists_id_fkey",
+        "n|con|public.share_links.share_links_playlist_id_playlists_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.share_links",
+        "n|sch|public",
+        "n|tbl|public.playlists",
+        "n|sch|public",
+        "n|col|public.share_links.playlist_id",
+        "n|col|public.playlists.id",
+        "e|uniqueness|public.playlists.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "share_links",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "share_links",
+        "name": "playlist_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "share_links",
+        "name": "token_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "share_links",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "share_links",
+        "name": "share_links_playlist_id_playlists_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "playlist_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "playlists",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "share_links",
+        "name": "share_links_pkey",
+        "columns": [
+          "playlist_id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "share_links",
+        "name": "share_links_token_hash_key",
+        "nameExplicit": false,
+        "columns": [
+          "token_hash"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    }
+  ]
+}
