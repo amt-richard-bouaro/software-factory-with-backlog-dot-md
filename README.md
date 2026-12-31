@@ -100,17 +100,39 @@ declares one of:
 | `@Can(Policy, 'ability')` | Signed-in users the policy allows; 403 for the rest. |
 
 Record checks live in services, with policies from `src/**/*.policy.ts`.
-`PlaylistPolicy` lets only a playlist's owner update or delete it:
+`PlaylistPolicy` lets only a playlist's owner view, update or delete it.
+`PlaylistsService` answers 404 for a playlist the caller may not view, so a
+private playlist doesn't reveal that it exists, and 403 for one they may view
+but not change:
 
 ```ts
 const user = this.context.requireUser();                  // AuthenticationContext
 const playlist = await this.repository.findById(id);
-if (!playlist) throw new NotFoundException();             // 404 first
+if (!playlist || !(await this.authorization.can(PlaylistPolicy, 'view', user, playlist))) {
+  throw new NotFoundException();                          // 404 first
+}
 await this.authorization.authorize(PlaylistPolicy, 'update', user, playlist); // 403 otherwise
 ```
 
 At startup the authorization guard logs every handler that declares no check;
 that list should be empty.
+
+## Playlists
+
+Every playlist route needs a signed-in user (401 otherwise). A playlist is
+private to its owner (`src/playlists/`):
+
+| Endpoint | Does |
+| --- | --- |
+| `POST /playlists` `{ name, description? }` | Creates a playlist owned by the caller (201). |
+| `GET /playlists` | The caller's playlists, newest first. |
+| `GET /playlists/:id` | The playlist; 404 if it doesn't exist or isn't the caller's. |
+| `PATCH /playlists/:id` `{ name?, description? }` | Renames it or changes the description (200); owner only, 404 for anyone else. |
+| `DELETE /playlists/:id` | Deletes it (204); owner only, 404 for anyone else. |
+
+`name` is trimmed and 1–100 characters. `description` is up to 1000
+characters; `null` or an empty string clears it. A PATCH needs at least one of
+the two. Bad input answers 400.
 
 ## Compile and run the project
 

@@ -50,3 +50,28 @@ export const sessions = pgTable(
     index('sessions_expires_at_idx').on(t.expiresAt),
   ],
 );
+
+/**
+ * Playlists. Private to their owner: who else may see or change one is up to
+ * `PlaylistPolicy`, not a column here.
+ */
+export const playlists = pgTable(
+  'playlists',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Trimmed, 1–100 characters (`playlists.schemas.ts`). */
+    name: text().notNull(),
+    description: text(),
+    createdAt: timestamptz('created_at').notNull().defaultNow(),
+    updatedAt: timestamptz('updated_at')
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    index('playlists_owner_id_created_at_idx').on(t.ownerId, t.createdAt),
+  ],
+);
