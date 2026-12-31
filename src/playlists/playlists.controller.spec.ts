@@ -180,7 +180,7 @@ describe('Playlists (HTTP)', () => {
         200,
       );
 
-      expect(res.body).toEqual(playlist);
+      expect(res.body).toEqual({ ...playlist, tracks: [] });
     });
 
     it.each([
@@ -219,7 +219,10 @@ describe('Playlists (HTTP)', () => {
         name: 'New',
         description: 'Kept',
       });
-      await call('get', `/playlists/${playlist.id}`, ann).expect(200, res.body);
+      await call('get', `/playlists/${playlist.id}`, ann).expect(200, {
+        ...res.body,
+        tracks: [],
+      });
     });
 
     it('moves updatedAt forward', async () => {
@@ -261,7 +264,10 @@ describe('Playlists (HTTP)', () => {
       await call('patch', `/playlists/${playlist.id}`, ann)
         .send(body)
         .expect(400);
-      await call('get', `/playlists/${playlist.id}`, ann).expect(200, playlist);
+      await call('get', `/playlists/${playlist.id}`, ann).expect(200, {
+        ...playlist,
+        tracks: [],
+      });
     });
 
     it('answers 404 to another user, and leaves the playlist as it was', async () => {
@@ -271,7 +277,10 @@ describe('Playlists (HTTP)', () => {
         .send({ name: 'Hijacked' })
         .expect(404);
 
-      await call('get', `/playlists/${playlist.id}`, ann).expect(200, playlist);
+      await call('get', `/playlists/${playlist.id}`, ann).expect(200, {
+        ...playlist,
+        tracks: [],
+      });
     });
 
     it('answers 404 for an unknown playlist', async () => {
@@ -332,7 +341,10 @@ describe('Playlists (HTTP)', () => {
     it('can read it', async () => {
       const playlist = await createPlaylist(ann);
 
-      await call('get', `/playlists/${playlist.id}`, bob).expect(200, playlist);
+      await call('get', `/playlists/${playlist.id}`, bob).expect(200, {
+        ...playlist,
+        tracks: [],
+      });
     });
 
     it('gets 403 on PATCH and DELETE', async () => {
@@ -343,7 +355,10 @@ describe('Playlists (HTTP)', () => {
         .expect(403);
       await call('delete', `/playlists/${playlist.id}`, bob).expect(403);
 
-      await call('get', `/playlists/${playlist.id}`, ann).expect(200, playlist);
+      await call('get', `/playlists/${playlist.id}`, ann).expect(200, {
+        ...playlist,
+        tracks: [],
+      });
     });
 
     it('does not see it in their own list', async () => {
