@@ -2,8 +2,12 @@
 id: TASK-6
 title: Users can add, remove and reorder tracks in a playlist
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
+updated_date: '2026-12-31T01:17:27Z'
+field_updated_at:
+  assignee: '2026-12-31T01:17:27.915Z'
 labels:
   - rice
   - playlists

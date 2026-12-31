@@ -2,8 +2,12 @@
 id: TASK-4
 title: Protect every route by default with owner-based authorization
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
+updated_date: '2026-12-31T01:17:07Z'
+field_updated_at:
+  assignee: '2026-12-31T01:17:07.440Z'
 labels:
   - rice
   - auth

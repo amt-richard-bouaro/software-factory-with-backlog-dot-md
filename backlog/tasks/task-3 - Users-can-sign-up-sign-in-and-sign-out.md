@@ -1,13 +1,13 @@
 ---
 id: TASK-3
 title: Users can sign up, sign in and sign out
-status: In Review
+status: Done
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:27:41Z'
+updated_date: '2026-12-31T08:20:26Z'
 field_updated_at:
-  status: '2026-12-31T01:27:41.568Z'
+  status: '2026-12-31T08:20:26.580Z'
   assignee: '2026-12-31T01:16:53.298Z'
   content: '2026-12-31T01:27:41.488Z'
 labels:
@@ -32,6 +32,9 @@ workflow_history:
   - at: '2026-12-31T01:27:41Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T08:20:26Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description

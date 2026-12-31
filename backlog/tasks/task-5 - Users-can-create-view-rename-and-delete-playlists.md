@@ -2,8 +2,12 @@
 id: TASK-5
 title: Users can create, view, rename and delete playlists
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
+updated_date: '2026-12-31T01:17:17Z'
+field_updated_at:
+  assignee: '2026-12-31T01:17:17.405Z'
 labels:
   - rice
   - playlists

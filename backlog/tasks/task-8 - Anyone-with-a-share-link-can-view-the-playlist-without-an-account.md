@@ -2,8 +2,12 @@
 id: TASK-8
 title: Anyone with a share link can view the playlist without an account
 status: To Do
-assignee: []
+assignee:
+  - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
+updated_date: '2026-12-31T01:17:51Z'
+field_updated_at:
+  assignee: '2026-12-31T01:17:51.873Z'
 labels:
   - rice
   - sharing

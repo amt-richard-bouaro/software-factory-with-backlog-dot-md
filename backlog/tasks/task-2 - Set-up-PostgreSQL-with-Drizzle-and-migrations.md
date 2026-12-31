@@ -1,13 +1,13 @@
 ---
 id: TASK-2
 title: Set up PostgreSQL with Drizzle and migrations
-status: In Review
+status: Done
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T01:16:22Z'
+updated_date: '2026-12-31T01:21:05Z'
 field_updated_at:
-  status: '2026-12-31T01:16:22.939Z'
+  status: '2026-12-31T01:21:05.781Z'
   assignee: '2026-12-30T18:40:58.653Z'
   content: '2026-12-31T01:16:22.862Z'
 labels:
@@ -33,6 +33,9 @@ workflow_history:
   - at: '2026-12-31T01:16:22Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T01:21:05Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description

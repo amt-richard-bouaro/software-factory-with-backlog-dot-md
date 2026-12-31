@@ -1,13 +1,13 @@
 ---
 id: TASK-1
 title: Add typed configuration with env validation
-status: In Review
+status: Done
 assignee:
   - Claude
 created_date: '2026-12-30T17:39:08Z'
-updated_date: '2026-12-30T20:35:12Z'
+updated_date: '2026-12-31T01:10:14Z'
 field_updated_at:
-  status: '2026-12-30T20:35:12.049Z'
+  status: '2026-12-31T01:10:14.528Z'
   assignee: '2026-12-30T18:40:33.898Z'
   content: '2026-12-30T20:35:11.886Z'
 due_date: '2026-12-31'
@@ -32,6 +32,9 @@ workflow_history:
   - at: '2026-12-30T20:35:12Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T01:10:14Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description
