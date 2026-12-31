@@ -74,10 +74,14 @@ Email and password accounts with server-side session cookies, built on
 
 | Endpoint | Does |
 | --- | --- |
-| `POST /auth/sign-up` `{ email, password }` | Creates the user (201); 409 if the email is taken. Doesn't sign in. |
+| `POST /auth/sign-up` `{ email, password, displayName? }` | Creates the user (201); 409 if the email is taken. Doesn't sign in. |
 | `POST /auth/sign-in` `{ email, password }` | Sets the `__Host-sid` session cookie (200); 401 `Invalid email or password` otherwise. |
 | `POST /auth/sign-out` | Ends the session and clears the cookie (204); 401 without a session. |
 | `GET /auth/me` | The signed-in user, or 401. |
+
+`displayName` is optional: trimmed, up to 50 characters, and `null` (or an
+empty string, or leaving it out) means none. It is what other people see of a
+user, e.g. on a shared playlist, instead of the email.
 
 Read the user with `@CurrentUser()`, or `AuthenticationContext.requireUser()`
 in a service. Sessions live in the `sessions` table, so they
@@ -174,6 +178,30 @@ A playlist has at most one link. The token is 32 random bytes from
 `share_links` table stores only its SHA-256, so the link can be read only in
 the POST response. Lost it? Create a new one. Links don't expire, and go with
 their playlist. `ShareLinksService.findPlaylistIdByToken()` resolves a token.
+
+### Opening a share link
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /shared/:token` | The shared playlist, read-only (200), to anyone: no account needed (`@Public()`). 404 for an unknown, revoked or replaced token, or once the playlist is deleted. |
+
+```json
+{
+  "name": "Road trip",
+  "description": "For the long drive",
+  "owner": { "displayName": "Ann Lee" },
+  "tracks": [
+    { "position": 0, "title": "First", "artist": "Someone", "album": null, "durationSeconds": 200, "externalUrl": "https://example.com/track" }
+  ]
+}
+```
+
+The response is a whitelist (`SharedPlaylist` in
+`src/share-links/shared-playlist.ts`): no ids, no timestamps and never the
+owner's email. `owner.displayName` is `null` when the owner hasn't set one.
+It is sent with `Cache-Control: no-store`, so a revoked link stops working at
+once rather than living on in a cache. It always shows the playlist as it is
+now.
 
 `PUBLIC_URL` is where users reach the app; it is required in production and
 defaults to `http://localhost:$PORT` elsewhere.

@@ -5,6 +5,7 @@ import type { Database } from '../db/database.js';
 import { isForeignKeyViolation } from '../db/errors.js';
 import { shareLinks } from '../db/schema.js';
 import { hashShareToken } from './share-link-token.js';
+import type { SharedPlaylist } from './shared-playlist.js';
 
 @Injectable()
 export class ShareLinksRepository {
@@ -43,6 +44,42 @@ export class ShareLinksRepository {
       .where(eq(shareLinks.playlistId, playlistId))
       .returning({ playlistId: shareLinks.playlistId });
     return deleted.length > 0;
+  }
+
+  /**
+   * What the holder of a token sees of the playlist it shares, or `null` for
+   * a revoked or unknown token. One query, so the playlist, its owner and its
+   * tracks are read together. Only the columns listed here are read: nothing
+   * private (ids, the owner's email) can leak into the response.
+   */
+  async findSharedPlaylist(token: string): Promise<SharedPlaylist | null> {
+    const link = await this.db.query.shareLinks.findFirst({
+      where: { tokenHash: hashShareToken(token) },
+      columns: {},
+      with: {
+        playlist: {
+          columns: { name: true, description: true },
+          with: {
+            owner: { columns: { displayName: true } },
+            tracks: {
+              columns: {
+                position: true,
+                title: true,
+                artist: true,
+                album: true,
+                durationSeconds: true,
+                externalUrl: true,
+              },
+              orderBy: { position: 'asc' },
+            },
+          },
+        },
+      },
+    });
+    // The relations are required by foreign keys, so a link always has them.
+    if (!link?.playlist?.owner) return null;
+    const { name, description, owner, tracks } = link.playlist;
+    return { name, description, owner, tracks };
   }
 
   /** The playlist a token shares, or `null` for a revoked or unknown token. */
