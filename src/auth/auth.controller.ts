@@ -7,6 +7,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { CurrentUser, Public, SignInService } from '@nestjs/authentication';
+import { Can } from '@nestjs/authorization';
 import type { User } from '../users/user.js';
 import {
   signInSchema,
@@ -42,6 +43,7 @@ export class AuthController {
   }
 
   /** Deletes the session and clears the cookie. */
+  @Can.Anyone()
   @Post('sign-out')
   @HttpCode(204)
   async signOut(): Promise<void> {
@@ -50,6 +52,7 @@ export class AuthController {
     }
   }
 
+  @Can.Anyone()
   @Get('me')
   me(@CurrentUser() user: User): User {
     return user;

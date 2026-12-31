@@ -1,4 +1,5 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
+import { AuthorizationModule } from '@nestjs/authorization';
 import { ConfigModule } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
 import { AppController } from './app.controller.js';
@@ -6,6 +7,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './db/database.module.js';
+import { PlaylistsModule } from './playlists/playlists.module.js';
 
 @Module({
   imports: [
@@ -20,6 +22,14 @@ import { DatabaseModule } from './db/database.module.js';
     // Registers the global authentication guard: every route needs a
     // signed-in user unless it is marked @Public().
     AuthModule,
+    // Registers the global authorization guard, after authentication's (the
+    // app refuses to start the other way round). It denies every handler
+    // that declares no check: give each route @Can(Policy, 'ability'),
+    // @Can.Anyone() (any signed-in user; the service authorizes records) or
+    // @Public(). Guests get 401 from authentication; signed-in users a
+    // policy refuses get 403.
+    AuthorizationModule.forRoot(),
+    PlaylistsModule,
   ],
   controllers: [AppController],
   providers: [
