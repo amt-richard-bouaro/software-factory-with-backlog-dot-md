@@ -126,6 +126,7 @@ describe('DrizzleSessionStore', () => {
       user: {
         id: userId,
         email: expect.any(String),
+        displayName: null,
         createdAt: expect.any(Date),
       },
     });

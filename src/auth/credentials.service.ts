@@ -11,8 +11,16 @@ export class CredentialsService {
   ) {}
 
   /** Creates the user with a hashed password; 409 when the email is taken. */
-  async register(email: string, password: string): Promise<User> {
-    return this.users.create(email, await this.passwordHasher.hash(password));
+  async register(
+    email: string,
+    password: string,
+    displayName: string | null = null,
+  ): Promise<User> {
+    return this.users.create(
+      email,
+      await this.passwordHasher.hash(password),
+      displayName,
+    );
   }
 
   /** The user, or `null` when the email or the password is wrong. */

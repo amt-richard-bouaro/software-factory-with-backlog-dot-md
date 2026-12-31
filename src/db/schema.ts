@@ -25,6 +25,11 @@ export const users = pgTable('users', {
   id: uuid().primaryKey().defaultRandom(),
   /** Stored trimmed and lower-cased, so the unique constraint ignores case. */
   email: text().notNull().unique(),
+  /**
+   * Shown to others, e.g. on a shared playlist; `null` until the user picks
+   * one. Trimmed, 1–50 characters (`auth.schemas.ts`).
+   */
+  displayName: text('display_name'),
   /** scrypt hash from `PasswordHasher`. Never leaves `UsersRepository`. */
   passwordHash: text('password_hash').notNull(),
   createdAt: timestamptz('created_at').notNull().defaultNow(),

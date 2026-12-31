@@ -79,6 +79,7 @@ describe('Auth (HTTP)', () => {
       expect(res.body).toEqual({
         id: expect.any(String),
         email: 'ann@example.com',
+        displayName: null,
         createdAt: expect.any(String),
       });
       const [row] = await testDb.db
@@ -90,6 +91,29 @@ describe('Auth (HTTP)', () => {
         new PasswordHasher().verify(credentials.password, row.passwordHash),
       ).resolves.toBe(true);
     });
+
+    it('stores an optional display name, trimmed', async () => {
+      const res = await signUp({
+        ...credentials,
+        displayName: '  Ann Lee ',
+      }).expect(201);
+
+      expect(res.body).toMatchObject({ displayName: 'Ann Lee' });
+      const [row] = await testDb.db
+        .select()
+        .from(users)
+        .where(eq(users.id, res.body.id));
+      expect(row.displayName).toBe('Ann Lee');
+    });
+
+    it.each([null, '', '   '])(
+      'stores no display name for %j',
+      async (displayName) => {
+        const res = await signUp({ ...credentials, displayName }).expect(201);
+
+        expect(res.body.displayName).toBeNull();
+      },
+    );
 
     it('rejects an email that is already registered, whatever its case', async () => {
       await signUp().expect(201);
@@ -111,6 +135,22 @@ describe('Auth (HTTP)', () => {
       ],
       ['a short password', { email: 'bob@example.com', password: 'short' }],
       ['a missing password', { email: 'bob@example.com' }],
+      [
+        'a display name over 50 characters',
+        {
+          email: 'bob@example.com',
+          password: 'long enough pass',
+          displayName: 'a'.repeat(51),
+        },
+      ],
+      [
+        'a display name that is not a string',
+        {
+          email: 'bob@example.com',
+          password: 'long enough pass',
+          displayName: 42,
+        },
+      ],
     ])('rejects %s with 400', async (_, body) => {
       await signUp(body).expect(400);
     });
@@ -174,6 +214,7 @@ describe('Auth (HTTP)', () => {
       expect(res.body).toEqual({
         id: expect.any(String),
         email: 'ann@example.com',
+        displayName: null,
         createdAt: expect.any(String),
       });
     });
