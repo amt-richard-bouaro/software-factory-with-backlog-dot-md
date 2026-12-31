@@ -1,15 +1,15 @@
 ---
 id: TASK-12
 title: Users can reset a forgotten password by email
-status: In Progress
+status: In Review
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:10Z'
-updated_date: '2026-12-31T14:02:57Z'
+updated_date: '2026-12-31T14:04:57Z'
 field_updated_at:
-  status: '2026-12-31T13:52:21.661Z'
+  status: '2026-12-31T14:04:57.713Z'
   assignee: '2026-12-31T13:39:10.130Z'
-  content: '2026-12-31T14:02:57.091Z'
+  content: '2026-12-31T14:04:57.496Z'
 labels:
   - rice
   - auth
@@ -29,6 +29,9 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T14:02:56Z'
     checked: {ac: [1, 2, 3]}
+  - at: '2026-12-31T14:04:57Z'
+    from: In Progress
+    status: In Review
 ---
 
 ## Description
@@ -88,6 +91,36 @@ created: 2026-12-31T13:52:21Z
 ---
 
 Picked up by backlog-orchestrator on branch `claude/task-12-users-can-reset-a-forgotten-password-by`.
+
+---
+
+author: @claude
+created: 2026-12-31T14:04:57Z
+
+---
+
+Password reset by email works, and all three acceptance criteria are met and tested. Build, lint, `npm test` (213 tests) and the e2e suite (13 tests) all pass.
+
+**How it works:** the reset logic is `PasswordResetService` from `@nestjs/authentication`, which already handles tokens, expiry and ending sessions. My code connects it to our database and to email.
+
+- **Endpoints:**
+  - `POST /auth/password-reset {email}` answers 202 with an empty body for any well-formed address. The account lookup and the email happen after the response, so neither the answer nor its timing shows whether the address is registered (AC1). The link goes to the address stored on the account.
+  - `POST /auth/password-reset/confirm {token, password}` returns 204 on success. An invalid, used or expired link gets 400. New passwords follow the sign-up rules (8–128 characters).
+- **Links (AC2):** each holds a random token, and only its hash is stored, in a new `email_tokens` table (migration `20261231135446_create_email_tokens`). A link works once and for one hour. It also stops working if the password or address changes, and using one cancels the user's other links. The new database store passes the auth package's own test suite, including the concurrency checks.
+- **Sessions (AC3):** a reset ends every session of the user. It doesn't sign them in; they sign in with the new password.
+- **Email:** I added `@nestjs/mail`, which sends over SMTP using two new settings, `MAIL_URL` (`smtp://` or `smtps://`) and `MAIL_FROM`. Both are required in production. In development, if `MAIL_URL` is unset, emails are written to the log instead of sent.
+
+**Decision for you:** the app has no web frontend, so the link would otherwise lead nowhere. I added `GET /reset-password`, a minimal static page with a form that sends the new password to the confirm endpoint. Opening the page doesn't use up the link, so mail scanners that follow links can't spend it. If a real frontend arrives, change `passwordReset.url` in `src/auth/auth.module.ts` to point at its page.
+
+**Before you deploy:**
+- **SMTP credentials:** someone needs to supply them; any provider that offers SMTP works.
+- **Rate limiting:** the reset request endpoint isn't rate-limited, so someone could flood a user with emails. I left that to TASK-9, which is in review, to avoid conflicting with that branch.
+
+One test, `src/db/database.spec.ts` "is injectable in services…", timed out once during a full parallel run. It passed alone and in the next full run, so it looks like a timing flake rather than something this change caused.
+
+Everything is in the task notes and the README.
+
+Verified with `npm run build`, `npm run lint`, `npm test`. Estimated agent cost: $2.92.
 
 ---
 <!-- COMMENTS:END -->
