@@ -1,12 +1,14 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { AuthorizationModule } from '@nestjs/authorization';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_PIPE } from '@nestjs/core';
+import { MailModule } from '@nestjs/mail';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { envSchema } from './config/env.schema.js';
 import { DatabaseModule } from './db/database.module.js';
+import { mailOptions } from './mail/mail-options.js';
 import { PlaylistsModule } from './playlists/playlists.module.js';
 import { ShareLinksModule } from './share-links/share-links.module.js';
 
@@ -20,6 +22,12 @@ import { ShareLinksModule } from './share-links/share-links.module.js';
       validationSchema: envSchema,
     }),
     DatabaseModule,
+    // Global: inject `Mailer` anywhere. SMTP to MAIL_URL, or the log in
+    // development (see mail-options.ts).
+    MailModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: mailOptions,
+    }),
     // Registers the global authentication guard: every route needs a
     // signed-in user unless it is marked @Public().
     AuthModule,

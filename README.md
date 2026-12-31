@@ -78,6 +78,9 @@ Email and password accounts with server-side session cookies, built on
 | `POST /auth/sign-in` `{ email, password }` | Sets the `__Host-sid` session cookie (200); 401 `Invalid email or password` otherwise. |
 | `POST /auth/sign-out` | Ends the session and clears the cookie (204); 401 without a session. |
 | `GET /auth/me` | The signed-in user, or 401. |
+| `POST /auth/password-reset` `{ email }` | Emails a reset link if the address has an account; 202 for every well-formed address either way. |
+| `POST /auth/password-reset/confirm` `{ token, password }` | Sets the new password and ends every session of the user (204); 400 for an invalid, used or expired link. Doesn't sign in. |
+| `GET /reset-password?token=…` | The page the emailed link opens: a form that posts to the endpoint above. |
 
 `displayName` is optional: trimmed, up to 50 characters, and `null` (or an
 empty string, or leaving it out) means none. It is what other people see of a
@@ -89,6 +92,33 @@ survive restarts; the cookie holds a random token and the table only its
 SHA-256. The cookie is `Secure`: browsers accept it from `http://localhost`,
 but on plain HTTP on another host set `session: { cookie: { secure: false } }`
 in `src/auth/auth.module.ts` (the cookie is then named `sid`).
+
+### Password reset
+
+Built on `@nestjs/authentication`'s `PasswordResetService`:
+
+- Asking for a reset answers the same way, and at once, for every address:
+  the account is looked up and the mail sent after the response, so neither
+  the answer nor its timing tells which addresses are registered. The link
+  goes to the address the account has stored.
+- A link (`<PUBLIC_URL>/reset-password?token=…`) holds a 256-bit random
+  token. Only its SHA-256 is stored (`email_tokens` table). It works once,
+  for one hour, and only while the account keeps its address and password.
+  Using one cancels the user's other links.
+- Resetting ends every session of the user. The user then signs in with the
+  new password, which follows the sign-up rules (8–128 characters).
+
+`PasswordResetMailer` (`src/auth/password-reset.handler.ts`) connects the
+service to the users table and the mailer. `PasswordResetMail` is the email.
+
+## Email
+
+Outgoing mail goes through `@nestjs/mail`: SMTP to `MAIL_URL`
+(`smtp://` with STARTTLS or `smtps://`), sent as `MAIL_FROM`. Both are
+required in production. In development, leave `MAIL_URL` unset and mail is
+written to the log (reset links included) instead of sent. Tests replace the
+transport with `InMemoryMailTransport` (`.overrideProvider(MailTransport)`)
+and read links from the mails.
 
 ## Authorization
 

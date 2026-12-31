@@ -19,6 +19,7 @@ describe('envSchema', () => {
       NODE_ENV: 'development',
       PORT: 3000,
       PUBLIC_URL: 'http://localhost:3000',
+      MAIL_FROM: 'Playlist Share <no-reply@localhost>',
     });
   });
 
@@ -35,17 +36,42 @@ describe('envSchema', () => {
     ).toBe('https://example.com/app');
   });
 
-  it('requires PUBLIC_URL in production', () => {
+  it('requires PUBLIC_URL, MAIL_URL and MAIL_FROM in production', () => {
     expect(issuePaths({ ...valid, NODE_ENV: 'production' })).toEqual([
       'PUBLIC_URL',
+      'MAIL_URL',
+      'MAIL_FROM',
     ]);
     expect(
       issuePaths({
         ...valid,
         NODE_ENV: 'production',
         PUBLIC_URL: 'https://example.com',
+        MAIL_URL: 'smtps://user:pass@smtp.example.com:465',
+        MAIL_FROM: 'Playlist Share <no-reply@example.com>',
       }),
     ).toEqual([]);
+  });
+
+  it.each(['smtp://localhost:1025', 'smtps://user:pass@smtp.example.com'])(
+    'accepts MAIL_URL=%s',
+    (url) => {
+      expect(issuePaths({ ...valid, MAIL_URL: url })).toEqual([]);
+    },
+  );
+
+  it.each(['not a url', 'https://smtp.example.com'])(
+    'rejects MAIL_URL=%s',
+    (url) => {
+      expect(issuePaths({ ...valid, MAIL_URL: url })).toEqual(['MAIL_URL']);
+    },
+  );
+
+  it('keeps MAIL_FROM as given, trimmed', () => {
+    expect(
+      envSchema.parse({ ...valid, MAIL_FROM: ' Me <me@example.com> ' })
+        .MAIL_FROM,
+    ).toBe('Me <me@example.com>');
   });
 
   it.each(['not a url', 'ftp://example.com'])(
