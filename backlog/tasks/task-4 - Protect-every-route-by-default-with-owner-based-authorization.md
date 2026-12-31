@@ -1,13 +1,13 @@
 ---
 id: TASK-4
 title: Protect every route by default with owner-based authorization
-status: In Review
+status: Done
 assignee:
   - '@Claude'
 created_date: '2026-12-30T17:39:09Z'
-updated_date: '2026-12-31T08:25:13Z'
+updated_date: '2026-12-31T11:34:52Z'
 field_updated_at:
-  status: '2026-12-31T08:25:13.699Z'
+  status: '2026-12-31T11:34:52.392Z'
   assignee: '2026-12-31T01:17:07.440Z'
   content: '2026-12-31T08:25:13.524Z'
 labels:
@@ -33,6 +33,9 @@ workflow_history:
   - at: '2026-12-31T08:25:13Z'
     from: In Progress
     status: In Review
+  - at: '2026-12-31T11:34:52Z'
+    from: In Review
+    status: Done
 ---
 
 ## Description
