@@ -173,6 +173,9 @@ caller may not view, 403 for one they may view but not share
 | `POST /playlists/:id/share-link` | 201 `{ url, createdAt }`, `url` being `<PUBLIC_URL>/shared/<token>`. Replaces the playlist's link, if it had one: the old link stops working. |
 | `DELETE /playlists/:id/share-link` | Revokes the link (204), also when there is none: it stops working. |
 
+Revoking or replacing a link also takes the playlist out of every library it
+was saved to from that link (see [Library](#library)).
+
 A playlist has at most one link. The token is 32 random bytes from
 `node:crypto` (43 base64url characters), unrelated to the playlist id; the
 `share_links` table stores only its SHA-256, so the link can be read only in
@@ -205,6 +208,37 @@ now.
 
 `PUBLIC_URL` is where users reach the app; it is required in production and
 defaults to `http://localhost:$PORT` elsewhere.
+
+## Library
+
+A signed-in user's library holds their own playlists and other people's that
+they saved from a share link (`src/library/`). Every route needs a signed-in
+user (401 otherwise):
+
+| Endpoint | Does |
+| --- | --- |
+| `GET /library` | Owned and saved playlists, newest first (by when created or saved). |
+| `POST /library/saved` `{ token }` | Saves the playlist that share link token opens (201, the library entry). Saving again is fine. 404 for an unknown, revoked or replaced token; 409 for your own playlist. |
+| `GET /library/saved/:id` | A saved playlist as it is now, read-only, in the same shape as `GET /shared/:token`. 404 if you didn't save it or its link is gone. |
+| `DELETE /library/saved/:id` | Removes a saved playlist from your library (204), also when it isn't there. Never touches the original. |
+
+```json
+[
+  { "id": "…", "name": "Mine", "description": null, "owned": true, "owner": { "displayName": "Bob" }, "addedAt": "…" },
+  { "id": "…", "name": "Road trip", "description": "For the long drive", "owned": false, "owner": { "displayName": "Ann Lee" }, "addedAt": "…" }
+]
+```
+
+A saved playlist (`owned: false`) follows the original: nothing is copied, so
+the owner's changes show at once, and it gives no other rights (`/playlists/:id`
+still answers 404). Holding the link is what grants access, so the
+`saved_playlists` row keeps the hash of the token it was saved from and counts
+only while that is still the playlist's link. Once the owner revokes or
+replaces the link, the playlist leaves every library saved from it, and
+`ShareLinksRepository` deletes those rows. Sharing again doesn't bring it back:
+the new link has to be saved. Saved entries go with the playlist or the saver's
+account. `GET /library` and `GET /library/saved/:id` are sent with
+`Cache-Control: no-store`.
 
 ## Compile and run the project
 
